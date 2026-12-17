@@ -245,6 +245,7 @@ export default function App() {
         onSearchChange={setSearchQuery}
         onJumpToCategory={jumpToCategory}
         onEnquireCategory={enquireCategory}
+        onOpenProject={openProject}
       />
 
       {totalMatching === 0 && (

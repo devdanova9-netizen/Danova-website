@@ -39,6 +39,7 @@ interface StudioSectionsTopProps {
   onSearchChange: (q: string) => void;
   onJumpToCategory: (cat: ProjectCategory) => void;
   onEnquireCategory: (cat: ProjectCategory) => void;
+  onOpenProject: (slug: string) => void;
 }
 
 const SERVICE_ICONS = [Globe, Layout, Layers, RefreshCw, Smartphone, SearchCheck, Palette];
@@ -51,6 +52,7 @@ export function StudioSectionsTop({
   onSearchChange,
   onJumpToCategory,
   onEnquireCategory,
+  onOpenProject,
 }: StudioSectionsTopProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -659,6 +661,58 @@ export function StudioSectionsTop({
             <p className="font-mono text-xs tabular-nums text-slate-400">
               Showing {totalMatching} of {ALL_PROJECTS.length} projects
             </p>
+          </div>
+
+          {/* Featured Projects Showcase (4 Curated Concepts) */}
+          <div className="mt-12 mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <p className="text-xs font-semibold text-[#38BDF8] uppercase tracking-wider">Curated Spotlight</p>
+                <h3 className="font-display text-xl font-bold text-white sm:text-2xl">Featured Design Concepts</h3>
+              </div>
+              <span className="text-xs text-slate-400">SaaS &amp; Landing Pages Priority</span>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {['clenergia', 'apexsaas', 'landing-epargne', 'landing-viral'].map((slug) => {
+                const p = ALL_PROJECTS.find((item) => item.slug === slug);
+                if (!p) return null;
+                return (
+                  <div
+                    key={p.slug}
+                    onClick={() => onOpenProject(p.slug)}
+                    className="danova-card group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl p-4 transition-all hover:border-[#38BDF8]/50"
+                  >
+                    <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#0B132B]">
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="mt-4 flex flex-1 flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-block rounded-full bg-[#38BDF8]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#38BDF8]">
+                            {p.categoryLabel}
+                          </span>
+                          <span className="text-[10px] text-slate-400">Concept</span>
+                        </div>
+                        <h4 className="font-display mt-2 text-base font-semibold text-white group-hover:text-[#38BDF8]">
+                          {p.name}
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-400 line-clamp-2">{p.shortDescription}</p>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 text-xs font-semibold text-white">
+                        <span>View Design</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#38BDF8] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
