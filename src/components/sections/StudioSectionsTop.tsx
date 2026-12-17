@@ -154,7 +154,7 @@ export function StudioSectionsTop({
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
               Danova designs clear, responsive websites, boutique stores, landing pages, and digital
               experiences for businesses. Every layout preserves its own visual identity — explore
-              54 completed portfolio designs across Shopify, WordPress, Wix, landing pages, and SaaS right here.
+              completed portfolio designs across Shopify, WordPress, Wix, landing pages, and SaaS right here.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-5">
@@ -162,7 +162,7 @@ export function StudioSectionsTop({
                 href="#portfolio"
                 className="danova-gradient-btn inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white whitespace-nowrap"
               >
-                Explore 54 Projects
+                Explore Projects
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
@@ -245,10 +245,10 @@ export function StudioSectionsTop({
 
           <dl className="mt-12 grid gap-6 border-t border-white/[0.08] pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { value: String(ALL_PROJECTS.length), label: 'Original portfolio designs you can inspect in full resolution' },
-              { value: '5', label: 'Portfolio categories: SaaS (13), Landing Pages (13), WordPress (10), Wix (10) & Shopify (18)' },
+              { value: 'Concept', label: 'Original portfolio designs you can inspect in full resolution' },
+              { value: 'Platform', label: 'Portfolio categories: SaaS, Landing Pages, WordPress, Wix & Shopify' },
               { value: '1-on-1', label: 'Direct collaboration with founder Amoo Daniel Damilare' },
-              { value: '100%', label: 'Unmodified original designs paired with platform notes' },
+              { value: 'Studio', label: 'Unmodified original designs paired with platform notes' },
             ].map((item) => (
               <div key={item.label}>
                 <dt className="font-display text-2xl font-bold tabular-nums text-white sm:text-3xl">
@@ -336,7 +336,7 @@ export function StudioSectionsTop({
             </p>
             <p className="mt-4 text-base leading-relaxed text-slate-300">
               I prefer showing real design work over making inflated claims. Every project in the
-              54-design showcase below is presented as its original uploaded design image alongside
+              portfolio showcase below is presented as its original uploaded design image alongside
               clear notes on the platform stack best suited to build and maintain it.
             </p>
 
@@ -574,7 +574,7 @@ export function StudioSectionsTop({
                       onClick={() => onJumpToCategory(svc.targetCategory)}
                       className="cursor-pointer text-xs font-semibold text-[#38BDF8] hover:underline"
                     >
-                      See {targetMeta?.count ?? ''} {targetMeta?.shortLabel ?? ''} projects
+                      See {targetMeta?.shortLabel ?? ''} projects
                     </button>
                     <button
                       type="button"
@@ -646,20 +646,20 @@ export function StudioSectionsTop({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="text-sm font-medium text-[#38BDF8]">
-                Selected Showcase · {ALL_PROJECTS.length} Original Portfolio Designs
+                Selected Showcase · Original Portfolio Designs
               </p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Website Design <span className="danova-gradient-text">Portfolio</span>
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-300">
-                Five categories — eighteen Shopify stores, ten WordPress websites, ten Wix websites, three
-                landing pages, and thirteen SaaS &amp; Technology designs. Every card displays the original design image
+                Five categories — Shopify stores, WordPress websites, Wix websites, landing pages,
+                and SaaS &amp; Technology designs. Every card displays the original design image
                 unmodified. Select any project to view the full-resolution image with width
                 controls and platform notes, or use Open Image to inspect the file directly.
               </p>
             </div>
             <p className="font-mono text-xs tabular-nums text-slate-400">
-              Showing {totalMatching} of {ALL_PROJECTS.length} projects
+              Showing {totalMatching} projects
             </p>
           </div>
 
@@ -732,7 +732,7 @@ export function StudioSectionsTop({
                     : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                 }`}
               >
-                All ({ALL_PROJECTS.length})
+                All
               </button>
               {CATEGORY_META.map((cat) => (
                 <button
@@ -747,7 +747,7 @@ export function StudioSectionsTop({
                       : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
-                  {cat.shortLabel} ({cat.count})
+                  {cat.shortLabel}
                 </button>
               ))}
             </div>
@@ -759,7 +759,7 @@ export function StudioSectionsTop({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search name, industry, platform..."
-                aria-label="Search 54 portfolio projects"
+                aria-label="Search portfolio projects"
                 className="w-full rounded-xl border border-white/12 bg-[#060A18] py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
               />
             </div>
@@ -777,7 +777,7 @@ export function StudioSectionsTop({
                 }}
                 className="transition-colors hover:text-[#38BDF8]"
               >
-                {cat.label} ({cat.count})
+                {cat.label}
               </a>
             ))}
           </div>

@@ -173,7 +173,7 @@ export const WHY_DANOVA = [
   },
   {
     title: 'Original work you can inspect closely',
-    body: 'Browse 54 original portfolio designs across Shopify, WordPress, Wix, landing pages, and SaaS — presented unmodified so you can zoom in, scroll the full layout, or open each image directly.',
+    body: 'Browse original portfolio designs across Shopify, WordPress, Wix, landing pages, and SaaS — presented unmodified so you can zoom in, scroll the full layout, or open each image directly.',
   },
   {
     title: 'Verified platform fit',
@@ -253,8 +253,8 @@ export const STUDIO_FAQS = [
     a: 'Danova designs WordPress websites (with Elementor or Gutenberg), Wix and Wix Studio websites, focused conversion landing pages, boutique storefronts (via Wix Stores or WooCommerce), and full website redesigns for businesses and individuals.',
   },
   {
-    q: 'How are the 54 portfolio designs organized by platform?',
-    a: 'The portfolio includes 18 Shopify store designs, 10 WordPress designs, 10 Wix designs, 3 Landing Pages, and 13 SaaS & Technology designs. Open any project and toggle the Details panel to review its recommended platform stack, compatibility rationale, color palette, and any notes.',
+    q: 'How are the portfolio designs organized by platform?',
+    a: 'The portfolio includes Shopify store designs, WordPress designs, Wix designs, Landing Pages, and SaaS & Technology designs. Open any project and toggle the Details panel to review its recommended platform stack, compatibility rationale, color palette, and any notes.',
   },
   {
     q: 'Are the portfolio items displayed as original design images?',

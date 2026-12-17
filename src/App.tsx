@@ -177,8 +177,7 @@ export default function App() {
         <div className="flex min-h-screen flex-col items-center justify-center bg-[#060A18] px-6 text-center text-white">
           <h1 className="font-display text-3xl font-bold">Project not found</h1>
           <p className="mt-2 text-sm text-slate-400">
-            The requested link does not match any of the {ALL_PROJECTS.length} Danova portfolio
-            projects.
+            The requested link does not match any Danova portfolio projects.
           </p>
           <button
             type="button"
@@ -287,8 +286,7 @@ export default function App() {
                 <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                   <div className="max-w-2xl">
                     <p className="text-xs font-medium text-[#38BDF8]">
-                      Category 0{idx + 1} · {cat.platformName} · {cat.count}{' '}
-                      {cat.count === 1 ? 'Project' : 'Projects'}
+                      Category 0{idx + 1} · {cat.platformName}
                     </p>
                     <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                       {cat.label}
@@ -306,11 +304,11 @@ export default function App() {
                       onClick={() => setActiveCategory(cat.id)}
                       className="cursor-pointer self-start rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-slate-200 whitespace-nowrap hover:border-[#38BDF8]/50 hover:text-white md:self-auto"
                     >
-                      Show {cat.count} {cat.shortLabel} {cat.count === 1 ? 'project' : 'projects'}
+                      Show {cat.shortLabel} projects
                     </button>
                   ) : (
                     <p className="font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
-                      {items.length} / {cat.count} shown
+                      {items.length} shown
                     </p>
                   )}
                 </div>
