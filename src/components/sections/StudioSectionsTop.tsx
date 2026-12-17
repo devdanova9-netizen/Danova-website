@@ -244,7 +244,7 @@ export function StudioSectionsTop({
           <dl className="mt-12 grid gap-6 border-t border-white/[0.08] pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { value: String(ALL_PROJECTS.length), label: 'Original portfolio designs you can inspect in full resolution' },
-              { value: '5', label: 'Portfolio categories: Shopify (18), WordPress (10), Wix (10), Landing Pages (3) & SaaS (13)' },
+              { value: '5', label: 'Portfolio categories: SaaS (13), Landing Pages (13), WordPress (10), Wix (10) & Shopify (18)' },
               { value: '1-on-1', label: 'Direct collaboration with founder Amoo Daniel Damilare' },
               { value: '100%', label: 'Unmodified original designs paired with platform notes' },
             ].map((item) => (

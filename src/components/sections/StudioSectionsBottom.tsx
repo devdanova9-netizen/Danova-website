@@ -186,6 +186,72 @@ export function StudioSectionsBottom({
         </div>
       </section>
 
+      {/* SECTION 15B: First Client Case Study & Redesign Blueprint */}
+      <section
+        id="client-case-study-strategy"
+        className="border-b border-white/[0.07] bg-[#060A18]"
+      >
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+          <div className="danova-card rounded-3xl p-8 lg:p-12">
+            <div className="max-w-3xl">
+              <p className="text-sm font-medium text-[#38BDF8]">Strategic Commitment</p>
+              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                First Client Case Study &amp; <span className="danova-gradient-text">Redesign Blueprint</span>
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300">
+                Honesty is the foundation of a trusted design studio. While Danova’s current portfolio of 64 projects consists of original self-initiated concept designs created to demonstrate website design expertise, we have established a rigorous real-world case study framework ready to document our first commissioned business project.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 border-t border-white/[0.08] pt-8 md:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  title: 'A. Business Introduction',
+                  desc: 'Documenting the actual business name, industry, online presence, and specific project scope for a real client.',
+                },
+                {
+                  title: 'B. Before the Redesign',
+                  desc: 'Analysing authentic legacy site screenshots, usability bottlenecks, and communication friction points.',
+                },
+                {
+                  title: 'C. After the Redesign',
+                  desc: 'Showcasing the completed website redesign with improved visual hierarchy, navigation, and clear calls to action.',
+                },
+                {
+                  title: 'D. Design Strategy',
+                  desc: 'Detailing identified problems, strategic architectural decisions, and the rationale behind every layout change.',
+                },
+                {
+                  title: 'E. Business Impact',
+                  desc: 'Publishing genuine business results (increased enquiries, bookings, or usability improvements) verified by the client.',
+                },
+                {
+                  title: 'F. Project Metadata',
+                  desc: 'Recording duration, technology stack (WordPress, Wix, Shopify, or Webflow), responsibilities, and live site link.',
+                },
+              ].map((item) => (
+                <div key={item.title} className="rounded-2xl border border-white/10 bg-[#0B132B] p-6">
+                  <h3 className="font-display text-base font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-white/[0.08] pt-8">
+              <p className="text-xs text-slate-300">
+                Are you a business owner or SaaS founder ready to collaborate on your first real-world website redesign?
+              </p>
+              <a
+                href="#contact"
+                className="danova-gradient-btn inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-semibold text-white whitespace-nowrap"
+              >
+                Discuss a Real Project →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 16: Website design process */}
       <section
         id="process"
