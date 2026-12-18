@@ -182,7 +182,11 @@ export function CaseStudyView({
               <h3 className="font-display text-base font-semibold text-white">Design details</h3>
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="border-b border-white/[0.08] pb-2.5">
-                  <dt className="text-xs text-slate-400">Platform</dt>
+                  <dt className="text-xs text-slate-400">
+                    {project.category === 'saas' || project.category === 'landing-pages'
+                      ? 'Niche'
+                      : 'Platform'}
+                  </dt>
                   <dd className="mt-0.5 text-white">{project.categoryLabel}</dd>
                 </div>
                 <div className="border-b border-white/[0.08] pb-2.5">

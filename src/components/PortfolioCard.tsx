@@ -24,10 +24,10 @@ export function PortfolioCard({ project, onOpenProject }: PortfolioCardProps) {
         className="block border-b border-white/[0.08] bg-[#060A18] p-2.5"
       >
         <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[10px]">
-          <span className="font-mono tabular-nums text-slate-400">
-            {String(project.index).padStart(2, '0')} / {totalCount}
+          <span className="font-mono text-slate-400">
+            Portfolio Concept
           </span>
-          <span className="truncate font-mono text-slate-400">{project.categoryLabel}</span>
+          <span className="truncate font-mono text-[#38BDF8]">{project.categoryLabel}</span>
         </div>
         <div className="aspect-[4/3] overflow-hidden rounded-lg border border-white/[0.08] bg-[#0B132B]">
           {imageError ? (

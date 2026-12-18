@@ -13,10 +13,10 @@ export const CATEGORY_META: CategoryMeta[] = [
     shortLabel: 'SaaS & Tech',
     sectionId: 'portfolio-saas',
     sectionNumber: 11,
-    platformName: 'SaaS & Technology',
+    categoryKind: 'Design Niche',
     count: 13,
     description:
-      'Thirteen original SaaS, technology, fintech, healthcare, and digital product designs created as self-initiated concepts to demonstrate website design expertise for modern software companies.',
+      'Thirteen original SaaS, technology, fintech, healthcare, and digital product designs created as self-initiated concepts in the SaaS & Technology niche — adaptable to platforms such as Lovable AI, Wix Studio, WordPress, and Zoho Sites.',
   },
   {
     id: 'landing-pages',
@@ -24,10 +24,10 @@ export const CATEGORY_META: CategoryMeta[] = [
     shortLabel: 'Landing Pages',
     sectionId: 'portfolio-landing-pages',
     sectionNumber: 12,
-    platformName: 'Landing Pages',
+    categoryKind: 'Design Niche',
     count: 13,
     description:
-      'Thirteen standalone conversion-focused landing page designs built around single-goal messaging, lead capture forms, and clear calls to action — created as original design concepts.',
+      'Thirteen standalone conversion-focused landing page designs built around single-goal messaging, lead capture forms, and clear calls to action — original concepts in the Landing Pages niche ready for Wix, WordPress, Zoho, GoDaddy, Shopify, or Lovable AI.',
   },
   {
     id: 'wordpress',
@@ -35,10 +35,10 @@ export const CATEGORY_META: CategoryMeta[] = [
     shortLabel: 'WordPress',
     sectionId: 'portfolio-wordpress',
     sectionNumber: 13,
-    platformName: 'WordPress',
+    categoryKind: 'Platform',
     count: 10,
     description:
-      'Ten original website designs covering corporate, advisory, editorial, non-profit, construction, publishing, and real estate projects — self-initiated concepts suited to WordPress with Elementor or Gutenberg.',
+      'Ten original website designs covering corporate, advisory, editorial, non-profit, construction, publishing, and real estate projects — self-initiated concepts suited to the WordPress platform with Elementor or Gutenberg.',
   },
   {
     id: 'wix',
@@ -46,10 +46,10 @@ export const CATEGORY_META: CategoryMeta[] = [
     shortLabel: 'Wix',
     sectionId: 'portfolio-wix',
     sectionNumber: 14,
-    platformName: 'Wix',
+    categoryKind: 'Platform',
     count: 10,
     description:
-      'Ten original visual-led designs spanning coaching, interior design, hospitality, agency, and bookshop projects — self-initiated concepts suited to Wix Studio, Wix Bookings, and Wix CMS.',
+      'Ten original visual-led designs spanning coaching, interior design, hospitality, agency, and bookshop projects — self-initiated concepts suited to the Wix platform (Wix Studio, Wix Bookings, and Wix CMS).',
   },
   {
     id: 'shopify',
@@ -57,10 +57,10 @@ export const CATEGORY_META: CategoryMeta[] = [
     shortLabel: 'Shopify',
     sectionId: 'portfolio-shopify',
     sectionNumber: 15,
-    platformName: 'Shopify',
+    categoryKind: 'Platform',
     count: 18,
     description:
-      'Eighteen original e-commerce and storefront designs covering fashion, skincare, jewelry, streetwear, watches, and lifestyle brands — self-initiated portfolio concepts created to demonstrate e-commerce expertise.',
+      'Eighteen original e-commerce and storefront designs covering fashion, skincare, jewelry, streetwear, watches, and lifestyle brands — self-initiated portfolio concepts tailored to the Shopify platform.',
   },
 ];
 
@@ -82,7 +82,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0A2E25', surface: '#FFFFFF', ink: '#141414', accent: '#34D399' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor Pro or Webflow',
+      recommendedStack: 'WordPress + Elementor Pro or Wix Studio',
       rationale:
         'Professional sustainability and infrastructure solutions site with service breakdowns, equipment catalogs, and advisory consultation forms.',
     },
@@ -148,7 +148,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#0A2540', ink: '#111827', accent: '#00D4B2' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or Next.js + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'Classic B2B SaaS marketing website with software screenshot framing, feature grids, testimonial cards, and SaaS pricing tiers.',
     },
@@ -170,7 +170,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0B192C', surface: '#1E3E62', ink: '#FFFFFF', accent: '#00B4D8' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React SPA + Tailwind',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'Enterprise SaaS marketing platform with deep navy and cyan styling, software analytics previews, testimonial carousels, and pricing matrix.',
     },
@@ -192,7 +192,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#F0F4F8', ink: '#0F172A', accent: '#2563EB' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'FinTech product marketing site featuring interactive currency conversion cards, mobile app previews, customer security badges, and FAQ accordions.',
     },
@@ -214,7 +214,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#F9F8F6', surface: '#FFFFFF', ink: '#1F1F1F', accent: '#FF6B00' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or WordPress + Elementor',
+      recommendedStack: 'Lovable AI or WordPress + Elementor',
       rationale:
         'Productivity SaaS presentation layout highlighting mobile and web app UI views, team logos, feature highlights, and responsive device framing.',
     },
@@ -236,7 +236,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0A1E17', surface: '#112921', ink: '#FFFFFF', accent: '#10B981' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or Next.js + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'Secure banking SaaS and FinTech platform layout with dark emerald aesthetics, positive feedback stats, financial widget cards, and account setup CTAs.',
     },
@@ -258,7 +258,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#1E1238', surface: '#2B1A54', ink: '#FFFFFF', accent: '#A855F7' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React + Tailwind CSS',
+      recommendedStack: 'Lovable AI or WordPress + Elementor',
       rationale:
         'Consumer app and waitlist landing page featuring mobile app UI mockups, milestone counter badges, feature explanation blocks, and founder bio.',
     },
@@ -280,7 +280,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#F0F7FF', ink: '#0F172A', accent: '#0284C7' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor or Webflow',
+      recommendedStack: 'WordPress + Elementor or Lovable AI',
       rationale:
         'B2B SaaS platform template with illustrated workflow diagrams, enterprise client logo marquee, feature benefit boxes, and 14-day free trial CTA.',
     },
@@ -302,7 +302,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#FAFAFA', ink: '#18181B', accent: '#F97316' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'SaaS marketing layout with floating analytics cards, partner logo bar, feature grid with dashboard mockups, and operational benefit highlights.',
     },
@@ -324,7 +324,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#FFF0F5', ink: '#1A1A1A', accent: '#EC4899' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + LearnDash / Teachable / Webflow CMS',
+      recommendedStack: 'WordPress + LearnDash or Wix Online Programs',
       rationale:
         'Educational course catalog platform with learner stats, enterprise adopter logos, featured course pricing cards, and category badges.',
     },
@@ -346,7 +346,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FAFCFF', surface: '#E6F0FF', ink: '#0F172A', accent: '#2563EB' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or Next.js + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'Cloud productivity and AI tooling SaaS site with layered glassmorphism graphics, partner logo bar, feature highlight cards, mobile app download banner, and CTA.',
     },
@@ -370,7 +370,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#DFD9CD', ink: '#1A1D21', accent: '#14C8E8' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor, Wix Studio, or Systeme.io',
+      recommendedStack: 'WordPress + Elementor, Wix Studio, or Zoho Sites',
       rationale:
         'Classic standalone conversion landing page focused on one goal (family care enquiry) with a hero lead form, three care pillars, testimonial block, and closing CTA.',
     },
@@ -459,7 +459,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0A0A0A', surface: '#141414', ink: '#FFFFFF', accent: '#FACC15' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or Next.js + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'High-converting creator sales landing page with social proof badges, feature bento grid, and pricing table.',
     },
@@ -481,7 +481,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0B132B', surface: '#1C2541', ink: '#FFFFFF', accent: '#00F0FF' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Wix Studio',
       rationale:
         'SaaS product landing page combining illustration graphics, feature tree architectures, and modular ROI blocks.',
     },
@@ -503,7 +503,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#0A192F', surface: '#172A45', ink: '#FFFFFF', accent: '#38BDF8' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor Pro or Webflow',
+      recommendedStack: 'WordPress + Elementor Pro or Lovable AI',
       rationale:
         'Corporate consulting landing page with metric counters, bento UI cards, and client trust indicators.',
     },
@@ -547,7 +547,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFAF0', surface: '#F97316', ink: '#1C1917', accent: '#EA580C' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor or Wix Studio',
+      recommendedStack: 'WordPress + Elementor, Wix Studio, or GoDaddy',
       rationale:
         'Financial services lead-generation landing page with accreditation logos, process steps, and comparison cards.',
     },
@@ -569,7 +569,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FEFCE8', surface: '#1E293B', ink: '#1E293B', accent: '#EAB308' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor or Webflow',
+      recommendedStack: 'WordPress + Elementor, Wix Studio, or GoDaddy',
       rationale:
         'Personal brand marketing consultant landing page combining case studies, performance metrics, and service pillars.',
     },
@@ -613,7 +613,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FFFFFF', surface: '#059669', ink: '#18181B', accent: '#10B981' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'Webflow or React + Tailwind CSS',
+      recommendedStack: 'Lovable AI or Zoho Sites',
       rationale:
         'SaaS landing page with email capture form, interactive video call screenshot frame, and testimonial cards.',
     },
@@ -635,7 +635,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
     palette: { bg: '#FAFAF9', surface: '#E7E5E4', ink: '#1C1917', accent: '#78716C' },
     platformVerification: {
       status: 'Verified',
-      recommendedStack: 'WordPress + Elementor or Webflow',
+      recommendedStack: 'WordPress + Elementor or Zoho Sites',
       rationale:
         'B2B global recruitment and HR services landing page with clean typography, team visuals, and onboarding widget preview.',
     },
@@ -974,7 +974,7 @@ export const ALL_PROJECTS: PortfolioProject[] = [
       recommendedStack: 'Wix Studio + Wix Restaurants / Table Reservations',
       rationale:
         'Wix Studio handles layered editorial sections, custom CSS motifs, marquee typography, and native table reservation flows.',
-      note: 'Because this design is heavily editorial, bespoke motion choreography can also suit Webflow or custom frontend code alongside Wix Studio.',
+      note: 'Because this design is heavily editorial, bespoke motion choreography can also suit Lovable AI alongside Wix Studio.',
     },
     fileNote: 'Self-initiated portfolio project created to demonstrate website design expertise.',
     featuredCaseStudy: true,

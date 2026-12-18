@@ -19,6 +19,7 @@ import {
   WHY_DANOVA,
 } from '../../data/studioContent';
 import { DanovaLogo } from '../DanovaLogo';
+import { TestimonialsSection } from '../TestimonialsSection';
 
 export interface ContactPrefill {
   categoryLabel: string;
@@ -109,14 +110,14 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07]"
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">Featured Case Studies</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Inside Four Selected <span className="danova-gradient-text">Website Designs</span>
             </h2>
             <p className="mt-3 text-base text-slate-300">
-              In-depth breakdowns spanning WordPress, Wix, and landing pages — documenting platform
-              notes, structural decisions, typography, color tokens, and key design highlights.
+              In-depth breakdowns spanning WordPress, Wix, and the landing pages niche — documenting
+              platform notes, structural decisions, typography, color tokens, and key design highlights.
             </p>
           </div>
 
@@ -127,7 +128,8 @@ export function StudioSectionsBottom({
               return (
                 <article
                   key={study.slug}
-                  className="danova-card grid items-stretch gap-6 overflow-hidden rounded-2xl p-5 lg:grid-cols-12 lg:p-6"
+                  className="danova-card danova-reveal grid items-stretch gap-6 overflow-hidden rounded-2xl p-5 lg:grid-cols-12 lg:p-6"
+                  style={{ transitionDelay: `${idx * 100}ms` }}
                 >
                   <a
                     href={`#/project/${project.slug}`}
@@ -192,7 +194,7 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07] bg-[#060A18]"
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="danova-card rounded-3xl p-8 lg:p-12">
+          <div className="danova-card danova-reveal rounded-3xl p-8 lg:p-12">
             <div className="max-w-3xl">
               <p className="text-sm font-medium text-[#38BDF8]">Strategic Commitment</p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -227,7 +229,7 @@ export function StudioSectionsBottom({
                 },
                 {
                   title: 'F. Project Metadata',
-                  desc: 'Recording duration, technology stack (WordPress, Wix, Shopify, or Webflow), responsibilities, and live site link.',
+                  desc: 'Recording duration, platform used (Wix, WordPress, Shopify, Zoho, GoDaddy, or Lovable AI), responsibilities, and live site link.',
                 },
               ].map((item) => (
                 <div key={item.title} className="rounded-2xl border border-white/10 bg-[#0B132B] p-6">
@@ -259,17 +261,18 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07] bg-[#080D20]"
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">Design Process</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Six clear steps from brief to launch.
             </h2>
           </div>
           <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {DESIGN_PROCESS.map((item) => (
+            {DESIGN_PROCESS.map((item, idx) => (
               <li
                 key={item.step}
-                className="danova-card flex flex-col justify-between gap-4 rounded-2xl p-6"
+                className="danova-card danova-reveal flex flex-col justify-between gap-4 rounded-2xl p-6"
+                style={{ transitionDelay: `${(idx % 3) * 80}ms` }}
               >
                 <div>
                   <span className="font-mono text-sm font-semibold tabular-nums text-[#38BDF8]">
@@ -297,7 +300,7 @@ export function StudioSectionsBottom({
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 danova-reveal">
               <p className="text-sm font-medium text-[#38BDF8]">Why Choose Danova</p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Straightforward craft without agency bloat.
@@ -308,10 +311,11 @@ export function StudioSectionsBottom({
               </p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
-              {WHY_DANOVA.map((item) => (
+              {WHY_DANOVA.map((item, idx) => (
                 <div
                   key={item.title}
-                  className="border-t border-white/12 pt-5"
+                  className="border-t border-white/12 pt-5 danova-reveal"
+                  style={{ transitionDelay: `${(idx % 2) * 90}ms` }}
                 >
                   <h3 className="font-display text-lg font-semibold text-white">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.body}</p>
@@ -329,7 +333,7 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07] bg-[#080D20]"
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">Quality &amp; Standards</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Design quality and accessibility standards.
@@ -341,7 +345,11 @@ export function StudioSectionsBottom({
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {QUALITY_STANDARDS.map((std, i) => (
-              <div key={std.title} className="danova-card rounded-2xl p-6">
+              <div
+                key={std.title}
+                className="danova-card danova-reveal rounded-2xl p-6"
+                style={{ transitionDelay: `${(i % 3) * 80}ms` }}
+              >
                 <p className="font-mono text-xs tabular-nums text-[#A78BFA]">0{i + 1}.</p>
                 <h3 className="font-display mt-3 text-lg font-semibold text-white">{std.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{std.detail}</p>
@@ -358,7 +366,7 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07]"
       >
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">Tools &amp; Approach</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               How projects are organized and crafted.
@@ -368,7 +376,7 @@ export function StudioSectionsBottom({
             {TOOLS_APPROACH.map((tool, i) => (
               <div
                 key={tool.title}
-                className="grid gap-3 py-5 md:grid-cols-12 md:items-baseline"
+                className="grid gap-3 py-5 md:grid-cols-12 md:items-baseline danova-reveal"
               >
                 <span className="font-mono text-xs tabular-nums text-slate-500 md:col-span-1">
                   0{i + 1}.
@@ -385,77 +393,8 @@ export function StudioSectionsBottom({
         </div>
       </section>
 
-      {/* SECTION 20: Testimonials (strictly honest — zero fabricated quotes) */}
-      <section
-        id="testimonials"
-        data-section="20"
-        className="border-b border-white/[0.07] bg-[#080D20]"
-      >
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <div className="danova-card rounded-3xl p-8 lg:p-12">
-            <div className="max-w-2xl">
-              <p className="text-sm font-medium text-[#38BDF8]">
-                Testimonials &amp; Verified Feedback
-              </p>
-              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Only verified client reviews belong here.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-300">
-                Danova does not publish fabricated quotes, anonymous star ratings, or borrowed
-                client logos. Verified feedback from commissioned client projects will be added here
-                with permission as engagements are completed. In the meantime, evaluate our craft
-                directly through the 54 portfolio designs above or visit Amoo Daniel
-                Damilare’s public profiles.
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-6 border-t border-white/[0.08] pt-8 md:grid-cols-3">
-              {[
-                {
-                  title: 'Communication & Clarity',
-                  body: 'Every project starts with a written scope and continues with clear milestone updates.',
-                },
-                {
-                  title: 'Design Craft & Fidelity',
-                  body: 'Custom hierarchy, clean typography, and responsive layouts checked across screen sizes.',
-                },
-                {
-                  title: 'Honest Handover',
-                  body: 'Organized final views and straightforward guidance on what is needed next.',
-                },
-              ].map((pillar) => (
-                <div key={pillar.title}>
-                  <h3 className="font-display text-base font-semibold text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{pillar.body}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href={DANOVA_LINKS.paperza}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-[#38BDF8]/50 hover:text-white"
-              >
-                View Paperza Profile
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={DANOVA_LINKS.behance}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-[#38BDF8]/50 hover:text-white"
-              >
-                View Behance Portfolio
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* SECTION 20: Testimonials & Client Feedback Framework (8 Placeholders across US, UK, Canada, Nigeria) */}
+      <TestimonialsSection />
 
       {/* SECTION 21: Frequently asked questions */}
       <section
@@ -464,11 +403,13 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07]"
       >
         <div className="mx-auto max-w-4xl px-6 py-16 lg:py-24">
-          <p className="text-sm font-medium text-[#38BDF8]">Frequently Asked Questions</p>
-          <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Clear answers before you reach out.
-          </h2>
-          <div className="mt-10 divide-y divide-white/[0.08] border-t border-b border-white/[0.08]">
+          <div className="danova-reveal">
+            <p className="text-sm font-medium text-[#38BDF8]">Frequently Asked Questions</p>
+            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Clear answers before you reach out.
+            </h2>
+          </div>
+          <div className="mt-10 divide-y divide-white/[0.08] border-t border-b border-white/[0.08] danova-reveal danova-delay-1">
             {STUDIO_FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
@@ -503,7 +444,7 @@ export function StudioSectionsBottom({
         className="border-b border-white/[0.07] bg-[#080D20]"
       >
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">Contact &amp; Project Enquiry</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Let’s talk about your{' '}
@@ -557,7 +498,7 @@ export function StudioSectionsBottom({
                 href={DANOVA_LINKS.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="danova-gradient-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white whitespace-nowrap"
+                className="danova-gradient-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white whitespace-nowrap shadow-md shadow-sky-500/20"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp
@@ -592,7 +533,7 @@ export function StudioSectionsBottom({
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 danova-reveal danova-delay-1">
             <div className="danova-card rounded-2xl p-6 sm:p-8">
               {preparedBrief ? (
                 <div>
@@ -688,23 +629,28 @@ export function StudioSectionsBottom({
                       />
                     </label>
                     <label className="block text-xs font-medium text-slate-300">
-                      Project category
+                      Platform or niche
                       <select
                         value={platform}
                         onChange={(e) => setPlatform(e.target.value)}
                         className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8]"
                       >
-                        <option value="Shopify Store">Shopify Store</option>
-                        <option value="WordPress Website">WordPress Website</option>
-                        <option value="Wix Website">Wix Website</option>
-                        <option value="Landing Page">Landing Page</option>
-                        <option value="SaaS & Technology">SaaS & Technology</option>
-                        <option value="Wix Website">Wix Website</option>
-                        <option value="Landing Page">Landing Page</option>
-                        <option value="Online Store (Wix Stores / WooCommerce)">
-                          Online Store (Wix Stores / WooCommerce)
-                        </option>
-                        <option value="Website Redesign">Website Redesign</option>
+                        <optgroup label="Platforms">
+                          <option value="Wix Website">Wix Website</option>
+                          <option value="WordPress Website">WordPress Website</option>
+                          <option value="Shopify Store">Shopify Store</option>
+                          <option value="Zoho Website">Zoho Website</option>
+                          <option value="GoDaddy Website">GoDaddy Website</option>
+                          <option value="Lovable AI Website">Lovable AI Website</option>
+                        </optgroup>
+                        <optgroup label="Core Niches & Services">
+                          <option value="SaaS & Technology">SaaS Website</option>
+                          <option value="Real Estate Website">Real Estate Website</option>
+                          <option value="Restaurant Website">Restaurant Website</option>
+                          <option value="Other Business Website">Other Business Website</option>
+                          <option value="Landing Page">Landing Page</option>
+                          <option value="Website Redesign">Website Redesign</option>
+                        </optgroup>
                       </select>
                     </label>
                     <label className="block text-xs font-medium text-slate-300">
@@ -760,13 +706,14 @@ export function StudioSectionsBottom({
             <div className="md:col-span-5">
               <DanovaLogo />
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-                Website design studio founded by Amoo Daniel Damilare, designing clear websites,
-                online stores, landing pages, and digital experiences.
+                Website design studio founded by Amoo Daniel Damilare, designing SaaS websites, real
+                estate websites, restaurant websites, and other business websites.
               </p>
               <p className="mt-3 text-xs text-slate-500">
                 All {ALL_PROJECTS.length} portfolio entries are displayed using the exact original
-                uploaded design images alongside platform compatibility notes for Shopify,
-                WordPress, Wix, landing pages, and SaaS.
+                uploaded design images across design niches (SaaS &amp; Technology, Landing Pages)
+                and website platforms (WordPress, Wix, Shopify), alongside builds on Zoho, GoDaddy,
+                and Lovable AI.
               </p>
             </div>
 

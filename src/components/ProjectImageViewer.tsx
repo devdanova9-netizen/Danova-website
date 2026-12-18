@@ -134,8 +134,8 @@ export function ProjectImageViewer({
               <h1 className="font-display truncate text-sm font-semibold text-white sm:text-base">
                 {project.name}
               </h1>
-              <p className="truncate font-mono text-[11px] tabular-nums text-slate-400">
-                #{indexLabel} / {totalCount} · {project.categoryLabel}
+              <p className="truncate font-mono text-[11px] text-slate-400">
+                Portfolio Concept · {project.categoryLabel}
                 <span className="hidden md:inline"> · {project.industry}</span>
               </p>
             </div>

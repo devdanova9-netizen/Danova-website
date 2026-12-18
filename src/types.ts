@@ -113,7 +113,7 @@ export interface CategoryMeta {
   shortLabel: string;
   sectionId: string;
   sectionNumber: number;
-  platformName: string;
+  categoryKind: 'Design Niche' | 'Platform';
   count: number;
   description: string;
 }

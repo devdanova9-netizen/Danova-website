@@ -59,48 +59,105 @@ export const STUDIO_SERVICES: StudioService[] = [
   },
 ];
 
-export const STUDIO_PLATFORMS = [
-  {
-    code: 'WP',
-    name: 'WordPress & Elementor',
-    bestFor: 'Companies, advisories, non-profits, publishers, and real estate directories',
-    focus: 'Multi-page systems, custom post types, archives, WooCommerce/GiveWP readiness, and editorial pacing',
-    category: 'wordpress' as ProjectCategory,
-  },
+export interface StudioPlatform {
+  code: string;
+  name: string;
+  bestFor: string;
+  focus: string;
+  portfolioCategory?: ProjectCategory;
+  enquiryLabel: string;
+}
+
+export const STUDIO_PLATFORMS: StudioPlatform[] = [
   {
     code: 'WX',
     name: 'Wix & Wix Studio',
-    bestFor: 'Coaches, interior studios, hospitality venues, agencies, and boutique stores',
-    focus: 'Responsive CSS Grid layouts, shape dividers, Wix Bookings, Wix CMS filters, and Wix Stores',
-    category: 'wix' as ProjectCategory,
+    bestFor: 'Coaches, studios, hospitality venues, agencies, and service brands',
+    focus: 'Responsive CSS Grid layouts, shape dividers, Wix Bookings, Wix CMS collections, and Wix Stores',
+    portfolioCategory: 'wix',
+    enquiryLabel: 'Wix Website',
   },
   {
-    code: 'LP',
-    name: 'Landing Pages',
-    bestFor: 'Service lead capture, real estate advisories, launches, and digital offers',
-    focus: 'Single-objective storytelling, zero-exit headers, and validated above-the-fold forms',
-    category: 'landing-pages' as ProjectCategory,
+    code: 'WP',
+    name: 'WordPress',
+    bestFor: 'Companies, advisories, non-profits, publishers, and content-rich websites',
+    focus: 'Multi-page Elementor & Gutenberg builds, custom post types, archives, WooCommerce, and SEO readiness',
+    portfolioCategory: 'wordpress',
+    enquiryLabel: 'WordPress Website',
   },
   {
-    code: 'CM',
-    name: 'CMS & Catalog Layouts',
-    bestFor: 'Property listings, bookshops, case studies, and review archives',
-    focus: 'Structured card grids, multi-field filtering, detail modals, and scalable content models',
-    category: 'wordpress' as ProjectCategory,
+    code: 'SH',
+    name: 'Shopify',
+    bestFor: 'E-commerce brands across fashion, beauty, jewelry, lifestyle, and retail',
+    focus: 'Online Store 2.0 storefronts, clean product merchandising, collection filters, and smooth mobile checkout',
+    portfolioCategory: 'shopify',
+    enquiryLabel: 'Shopify Store',
+  },
+  {
+    code: 'ZH',
+    name: 'Zoho',
+    bestFor: 'Growing businesses and service teams connected to the Zoho ecosystem',
+    focus: 'Zoho Sites web design, structured business pages, Zoho CRM & Forms integration, and lead workflows',
+    enquiryLabel: 'Zoho Website',
+  },
+  {
+    code: 'GD',
+    name: 'GoDaddy',
+    bestFor: 'Small businesses, local services, and founders seeking fast, reliable launches',
+    focus: 'Clean GoDaddy Website Builder layouts, domain setup, booking forms, and mobile-ready business pages',
+    enquiryLabel: 'GoDaddy Website',
+  },
+  {
+    code: 'LA',
+    name: 'Lovable AI',
+    bestFor: 'Modern startups, SaaS websites, interactive web apps, and rapid launch pages',
+    focus: 'Bespoke responsive interfaces, SaaS product showcases, bento layouts, and high-converting landing pages',
+    enquiryLabel: 'Lovable AI Website',
+  },
+];
+
+export interface StudioNiche {
+  code: string;
+  name: string;
+  bestFor: string;
+  focus: string;
+  portfolioCategory?: ProjectCategory | 'all';
+  searchTerm?: string;
+  actionLabel: string;
+}
+
+export const STUDIO_NICHES: StudioNiche[] = [
+  {
+    code: 'SA',
+    name: 'SaaS Websites',
+    bestFor: 'Software products, AI startups, fintech tools, and technology brands',
+    focus: 'Product marketing architecture, bento feature grids, dashboard previews, and pricing pages built to convert',
+    portfolioCategory: 'saas',
+    actionLabel: 'Explore SaaS designs →',
+  },
+  {
+    code: 'RE',
+    name: 'Real Estate Websites',
+    bestFor: 'Property agencies, luxury developments, rentals, and real estate advisories',
+    focus: 'Structured property listings, location and budget filtering, agent profiles, and high-trust viewing enquiry flows',
+    searchTerm: 'real estate',
+    actionLabel: 'Explore real estate designs →',
   },
   {
     code: 'RS',
-    name: 'Responsive Web Design',
-    bestFor: 'Desktop, tablet, and mobile viewing across every project',
-    focus: 'Consistent spacing, legible contrast, accessible controls, and clear mobile navigation',
-    category: 'wix' as ProjectCategory,
+    name: 'Restaurant Websites',
+    bestFor: 'Restaurants, lounges, cafes, hospitality venues, and culinary brands',
+    focus: 'Editorial food and venue storytelling, structured menus, event lineups, and direct table reservation flows',
+    searchTerm: 'restaurant',
+    actionLabel: 'Explore restaurant designs →',
   },
   {
-    code: 'UX',
-    name: 'No-Code & Content UX',
-    bestFor: 'Founders and teams who want to update text and pages comfortably after launch',
-    focus: 'Clean visual hierarchy, reusable sections, basic on-page SEO, and straightforward handover',
-    category: 'landing-pages' as ProjectCategory,
+    code: 'BZ',
+    name: 'Other Business Websites',
+    bestFor: 'Corporate firms, consultants, e-commerce brands, coaches, and service providers',
+    focus: 'Tailored multi-page company sites, conversion-focused landing pages, and online stores built around your exact audience',
+    portfolioCategory: 'all',
+    actionLabel: 'Explore all portfolio designs →',
   },
 ];
 
@@ -168,16 +225,16 @@ export const DESIGN_PROCESS = [
 
 export const WHY_DANOVA = [
   {
-    title: 'Founder-led attention',
-    body: 'Every project is designed directly by Amoo Daniel Damilare rather than passed to an unfamiliar junior queue.',
+    title: 'Direct Founder Collaboration & Execution',
+    body: 'Every website project is crafted directly by Amoo Daniel Damilare across core niches including SaaS websites, real estate websites, restaurant websites, and other business websites — built on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI with personal attention and zero junior agency handoffs.',
   },
   {
     title: 'Original work you can inspect closely',
-    body: 'Browse original portfolio designs across Shopify, WordPress, Wix, landing pages, and SaaS — presented unmodified so you can zoom in, scroll the full layout, or open each image directly.',
+    body: 'Browse original portfolio designs organized across design niches (SaaS & Technology, Landing Pages) and platforms (WordPress, Wix, Shopify) — presented unmodified so you can zoom in, scroll the full layout, or open each image directly.',
   },
   {
     title: 'Verified platform fit',
-    body: 'Each project is checked against the real capabilities of WordPress, Wix Studio, and standalone landing-page workflows so recommendations stay practical.',
+    body: 'Each project is matched against the real capabilities of Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI so platform recommendations stay practical.',
   },
   {
     title: 'Transparent scoping',
@@ -227,7 +284,7 @@ export const TOOLS_APPROACH = [
   },
   {
     title: 'Platform design workflows',
-    detail: 'Dedicated website design approaches for WordPress (Elementor and Gutenberg), Wix and Wix Studio, and focused conversion landing pages.',
+    detail: 'Dedicated website design approaches for Wix (and Wix Studio), WordPress (Elementor and Gutenberg), Shopify, Zoho, GoDaddy, and Lovable AI.',
   },
   {
     title: 'Typography & contrast checks',
@@ -250,11 +307,11 @@ export const TOOLS_APPROACH = [
 export const STUDIO_FAQS = [
   {
     q: 'What types of websites does Danova design?',
-    a: 'Danova designs WordPress websites (with Elementor or Gutenberg), Wix and Wix Studio websites, focused conversion landing pages, boutique storefronts (via Wix Stores or WooCommerce), and full website redesigns for businesses and individuals.',
+    a: 'Danova builds websites across six platforms — Wix (and Wix Studio), WordPress (Elementor and Gutenberg), Shopify, Zoho, GoDaddy, and Lovable AI — focusing on core niches including SaaS websites, real estate websites, restaurant websites, and other business websites (such as landing pages, online stores, and redesigns).',
   },
   {
-    q: 'How are the portfolio designs organized by platform?',
-    a: 'The portfolio includes Shopify store designs, WordPress designs, Wix designs, Landing Pages, and SaaS & Technology designs. Open any project and toggle the Details panel to review its recommended platform stack, compatibility rationale, color palette, and any notes.',
+    q: 'How are the portfolio designs organized?',
+    a: 'The portfolio is grouped across design niches (SaaS & Technology and Landing Pages — which are niches, not platforms) and website platforms (WordPress, Wix, and Shopify). Open any project and toggle the Details panel to review its recommended platform stack, compatibility rationale, color palette, and any notes.',
   },
   {
     q: 'Are the portfolio items displayed as original design images?',

@@ -18,6 +18,7 @@ import {
   CATEGORY_META,
   getProjectBySlug,
 } from './data/projects';
+import { useGlobalScrollReveal } from './hooks/useScrollReveal';
 import type { PortfolioProject, ProjectCategory } from './types';
 
 type ActiveRoute =
@@ -57,6 +58,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [prefill, setPrefill] = useState<ContactPrefill | null>(null);
   const [savedScrollY, setSavedScrollY] = useState(0);
+
+  useGlobalScrollReveal();
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash());
@@ -129,6 +132,15 @@ export default function App() {
     setPrefill({
       categoryLabel: categoryToFormLabel(cat),
       note: '',
+      nonce: Date.now(),
+    });
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const enquirePlatform = useCallback((label: string) => {
+    setPrefill({
+      categoryLabel: label,
+      note: `Hello Daniel, I would like to discuss building a ${label} for my business.`,
       nonce: Date.now(),
     });
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
@@ -244,6 +256,7 @@ export default function App() {
         onSearchChange={setSearchQuery}
         onJumpToCategory={jumpToCategory}
         onEnquireCategory={enquireCategory}
+        onEnquirePlatform={enquirePlatform}
         onOpenProject={openProject}
       />
 
@@ -283,10 +296,10 @@ export default function App() {
               className={`border-b border-white/[0.07] ${altBg}`}
             >
               <div className="mx-auto max-w-6xl px-6 py-14 lg:py-20">
-                <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between danova-reveal">
                   <div className="max-w-2xl">
                     <p className="text-xs font-medium text-[#38BDF8]">
-                      Category 0{idx + 1} · {cat.platformName}
+                      Category 0{idx + 1} · {cat.categoryKind}
                     </p>
                     <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                       {cat.label}
@@ -315,12 +328,17 @@ export default function App() {
 
                 {!isCollapsed && items.length > 0 && (
                   <div className={gridClass}>
-                    {items.map((project) => (
-                      <PortfolioCard
+                    {items.map((project, cardIdx) => (
+                      <div
                         key={project.slug}
-                        project={project}
-                        onOpenProject={openProject}
-                      />
+                        className="danova-reveal"
+                        style={{ transitionDelay: `${(cardIdx % 3) * 70}ms` }}
+                      >
+                        <PortfolioCard
+                          project={project}
+                          onOpenProject={openProject}
+                        />
+                      </div>
                     ))}
                   </div>
                 )}
