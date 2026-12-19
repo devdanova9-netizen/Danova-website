@@ -12,7 +12,12 @@ export const STORAGE_BUCKET = firebaseConfig.storageBucket;
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-export const storage = getStorage(app);
+export const storage = getStorage(
+  app,
+  firebaseConfig.storageBucket ? `gs://${firebaseConfig.storageBucket}` : undefined
+);
+storage.maxUploadRetryTime = 30000;
+storage.maxOperationRetryTime = 30000;
 
 export enum OperationType {
   CREATE = 'create',

@@ -135,11 +135,12 @@ export function AdminSecurityTab({ user, onSignOut }: AdminSecurityTabProps) {
           <div className="flex items-start gap-2.5">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
             <p>
-              <strong className="text-white">Direct Image Uploads (Firebase Storage):</strong> A{' '}
-              <span className="font-mono text-slate-200">storage.rules</span> file has been prepared
-              restricting uploads to images under 5 MB by the admin account. Deploy those rules in
-              Firebase Storage Console if you haven’t yet so cloud uploads work smoothly. External
-              image links work immediately.
+              <strong className="text-white">Direct Image Uploads (Firebase Storage):</strong> Open
+              Firebase Console → Build → Storage → click <em>Get started</em> to create the{' '}
+              <span className="font-mono text-slate-200">{STORAGE_BUCKET}</span> bucket (Firebase
+              may require the Blaze plan, which still includes a free tier), then publish{' '}
+              <span className="font-mono text-slate-200">storage.rules</span> under Storage → Rules.
+              External image links work immediately.
             </p>
           </div>
           <div className="flex items-start gap-2.5">

@@ -49,13 +49,26 @@ export interface CmsProjectInput {
   isBuiltInOverride: boolean;
 }
 
+export type TestimonialRegion =
+  | 'United States'
+  | 'United Kingdom'
+  | 'Canada'
+  | 'Nigeria'
+  | 'Other';
+
+export type TestimonialRating = 1 | 2 | 3 | 4 | 5;
+
 export interface CmsTestimonialRecord {
   id: string;
   clientName: string;
+  initials?: string;
   role?: string;
   company?: string;
   country?: string;
+  region?: TestimonialRegion;
   city?: string;
+  rating?: TestimonialRating;
+  isVerified?: boolean;
   message: string;
   highlightPhrase?: string;
   photoUrl?: string;
@@ -72,10 +85,14 @@ export interface CmsTestimonialRecord {
 export interface CmsTestimonialInput {
   id?: string;
   clientName: string;
+  initials: string;
   role: string;
   company: string;
   country: string;
+  region: TestimonialRegion;
   city: string;
+  rating: TestimonialRating | null;
+  isVerified: boolean;
   message: string;
   highlightPhrase: string;
   photoUrl: string;

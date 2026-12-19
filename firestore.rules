@@ -90,7 +90,8 @@ service cloud.firestore {
 
     function isValidTestimonial(data) {
       let allowed = [
-        'clientName', 'role', 'company', 'country', 'city',
+        'clientName', 'initials', 'role', 'company', 'country', 'region', 'city',
+        'rating', 'isVerified',
         'message', 'highlightPhrase', 'photoUrl', 'associatedProject',
         'platformOrDeliverable', 'dateReceived', 'layoutVariant',
         'status', 'createdBy', 'createdAt', 'updatedAt'
@@ -102,10 +103,14 @@ service cloud.firestore {
       return data.keys().hasAll(required)
         && data.keys().hasOnly(allowed)
         && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && isOptionalString(data, 'initials', 4)
         && isOptionalString(data, 'role', 120)
         && isOptionalString(data, 'company', 120)
         && isOptionalString(data, 'country', 80)
+        && (!('region' in data) || data.region in ['United States', 'United Kingdom', 'Canada', 'Nigeria', 'Other'])
         && isOptionalString(data, 'city', 100)
+        && (!('rating' in data) || data.rating in [1, 2, 3, 4, 5])
+        && (!('isVerified' in data) || data.isVerified is bool)
         && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
         && isOptionalString(data, 'highlightPhrase', 260)
         && isOptionalSafeUrl(data, 'photoUrl', 2000)
@@ -251,7 +256,8 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'clientName', 'role', 'company', 'country', 'city',
+          'clientName', 'initials', 'role', 'company', 'country', 'region', 'city',
+          'rating', 'isVerified',
           'message', 'highlightPhrase', 'photoUrl', 'associatedProject',
           'platformOrDeliverable', 'dateReceived', 'layoutVariant',
           'status', 'updatedAt'

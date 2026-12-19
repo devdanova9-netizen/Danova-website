@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Copy,
   Edit3,
@@ -18,6 +19,7 @@ import {
   uploadMediaFile,
   validateImageFile,
 } from '../../lib/cmsService';
+import { STORAGE_BUCKET } from '../../lib/firebase';
 import type { MediaAssetRecord, MediaCategory } from '../../types/cms';
 import { ConfirmModal, formatFileSize, formatTimestamp } from './AdminUi';
 
@@ -39,6 +41,7 @@ export function AdminMediaTab({ media, notify }: AdminMediaTabProps) {
   const [filterCat, setFilterCat] = useState<MediaCategory | 'all'>('all');
   const [uploadCategory, setUploadCategory] = useState<MediaCategory>('project');
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const [extOpen, setExtOpen] = useState(false);
@@ -69,24 +72,31 @@ export function AdminMediaTab({ media, notify }: AdminMediaTabProps) {
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
+    setUploadError(null);
     let successCount = 0;
+    const errors: string[] = [];
     for (const file of Array.from(files)) {
       const err = validateImageFile(file);
       if (err) {
-        notify('error', `${file.name}: ${err}`);
+        const msg = `${file.name}: ${err}`;
+        errors.push(msg);
+        notify('error', msg);
         continue;
       }
       try {
         await uploadMediaFile(file, uploadCategory);
         successCount += 1;
       } catch (e) {
-        notify(
-          'error',
+        const msg =
           e instanceof Error
-            ? `Upload failed (${file.name}): ${e.message}`
-            : 'Upload failed. Ensure Firebase Storage rules are deployed.'
-        );
+            ? e.message
+            : 'Upload failed. Ensure Firebase Storage is enabled and rules are published.';
+        errors.push(`${file.name}: ${msg}`);
+        notify('error', `Upload failed (${file.name}): ${msg}`);
       }
+    }
+    if (errors.length > 0) {
+      setUploadError(errors[0]);
     }
     setUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -242,6 +252,37 @@ export function AdminMediaTab({ media, notify }: AdminMediaTabProps) {
           </button>
         </div>
       </div>
+
+      {/* Persistent upload error banner */}
+      {uploadError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-500/35 bg-rose-950/35 p-4 text-xs leading-relaxed text-rose-100"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <div className="space-y-1">
+                <p className="font-semibold text-white">Image Upload Failed</p>
+                <p className="text-rose-100/90">{uploadError}</p>
+                <p className="text-rose-200/75">
+                  Configured bucket: <span className="font-mono">{STORAGE_BUCKET}</span> · You can
+                  also click <strong className="text-white">Add Image URL</strong> above to save
+                  hosted image links immediately while Storage is being configured.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadError(null)}
+              aria-label="Dismiss upload error"
+              className="cursor-pointer text-rose-300 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Add external URL form */}
       {extOpen && (

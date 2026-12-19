@@ -1,17 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   Edit3,
   Eye,
   Image as ImageIcon,
   Loader2,
   MessageSquareQuote,
   Plus,
+  Search,
+  Star,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import {
   deleteCmsTestimonial,
+  getClientInitials,
+  isValidRating,
+  resolveTestimonialRegion,
   saveCmsTestimonial,
   toggleCmsTestimonialStatus,
   uploadMediaFile,
@@ -22,7 +28,14 @@ import type {
   CmsTestimonialRecord,
   MediaAssetRecord,
   PublishStatus,
+  TestimonialRating,
+  TestimonialRegion,
 } from '../../types/cms';
+import {
+  StarRatingRow,
+  TestimonialCardView,
+  type NormalizedTestimonial,
+} from '../TestimonialsSection';
 import { MediaPickerModal } from './AdminMediaTab';
 import { ConfirmModal, PublishBadge } from './AdminUi';
 
@@ -33,12 +46,32 @@ interface AdminTestimonialsTabProps {
   notify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
 
+const REGION_OPTIONS: TestimonialRegion[] = [
+  'United States',
+  'United Kingdom',
+  'Canada',
+  'Nigeria',
+  'Other',
+];
+
+const RATING_LABELS: Record<TestimonialRating, string> = {
+  1: 'Poor',
+  2: 'Fair',
+  3: 'Good',
+  4: 'Very Good',
+  5: 'Excellent',
+};
+
 const EMPTY_FORM: CmsTestimonialInput = {
   clientName: '',
+  initials: '',
   role: '',
   company: '',
   country: '',
+  region: 'United States',
   city: '',
+  rating: null,
+  isVerified: false,
   message: '',
   highlightPhrase: '',
   photoUrl: '',
@@ -49,6 +82,30 @@ const EMPTY_FORM: CmsTestimonialInput = {
   status: 'draft',
 };
 
+function toPreviewTestimonial(input: CmsTestimonialInput): NormalizedTestimonial {
+  return {
+    id: input.id || 'preview',
+    clientName: input.clientName.trim() || 'Client Full Name',
+    initials: getClientInitials(input.clientName || 'Client', input.initials),
+    photoUrl: input.photoUrl.trim() || undefined,
+    role: input.role.trim() || undefined,
+    company: input.company.trim() || undefined,
+    country: input.country.trim() || undefined,
+    region: input.region,
+    city: input.city.trim() || undefined,
+    rating: input.rating,
+    isVerified: input.isVerified,
+    message:
+      input.message.trim() ||
+      'Preview how this genuine client testimonial will appear on the live Danova website.',
+    highlightPhrase: input.highlightPhrase.trim() || undefined,
+    associatedProject: input.associatedProject.trim() || undefined,
+    platformOrDeliverable: input.platformOrDeliverable.trim() || undefined,
+    dateReceived: input.dateReceived || undefined,
+    layoutVariant: input.layoutVariant,
+  };
+}
+
 export function AdminTestimonialsTab({
   testimonials,
   media,
@@ -57,30 +114,55 @@ export function AdminTestimonialsTab({
 }: AdminTestimonialsTabProps) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [form, setForm] = useState<CmsTestimonialInput>(EMPTY_FORM);
+  const [regionManuallySet, setRegionManuallySet] = useState(false);
+  const [hoverRating, setHoverRating] = useState<number>(0);
+  const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [previewItem, setPreviewItem] = useState<CmsTestimonialInput | null>(null);
   const [deleting, setDeleting] = useState<CmsTestimonialRecord | null>(null);
   const [busyDelete, setBusyDelete] = useState(false);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [countryFilter, setCountryFilter] = useState<'All' | TestimonialRegion>('All');
+  const [ratingFilter, setRatingFilter] = useState<'All' | 'unrated' | `${TestimonialRating}`>('All');
+
   const photoFileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (openCreateNonce > 0) {
       setForm({ ...EMPTY_FORM });
+      setRegionManuallySet(false);
+      setHoverRating(0);
+      setFormError(null);
       setEditorOpen(true);
     }
   }, [openCreateNonce]);
 
+  const openCreate = () => {
+    setForm({ ...EMPTY_FORM });
+    setRegionManuallySet(false);
+    setHoverRating(0);
+    setFormError(null);
+    setEditorOpen(true);
+  };
+
   const openEdit = (rec: CmsTestimonialRecord) => {
+    const resolvedRegion = resolveTestimonialRegion(rec.region, rec.country);
     setForm({
       id: rec.id,
       clientName: rec.clientName,
+      initials: rec.initials || '',
       role: rec.role || '',
       company: rec.company || '',
       country: rec.country || '',
+      region: resolvedRegion,
       city: rec.city || '',
+      rating: isValidRating(rec.rating) ? rec.rating : null,
+      isVerified: Boolean(rec.isVerified),
       message: rec.message,
       highlightPhrase: rec.highlightPhrase || '',
       photoUrl: rec.photoUrl || '',
@@ -90,8 +172,52 @@ export function AdminTestimonialsTab({
       layoutVariant: rec.layoutVariant || 'standard',
       status: rec.status,
     });
+    setRegionManuallySet(true);
+    setHoverRating(0);
+    setFormError(null);
     setEditorOpen(true);
   };
+
+  const stats = useMemo(() => {
+    const published = testimonials.filter((t) => t.status === 'published');
+    const drafts = testimonials.filter((t) => t.status === 'draft');
+    const rated = testimonials.filter((t) => isValidRating(t.rating));
+    const avg =
+      rated.length > 0
+        ? rated.reduce((sum, t) => sum + (t.rating as number), 0) / rated.length
+        : null;
+    return {
+      total: testimonials.length,
+      published: published.length,
+      drafts: drafts.length,
+      avg,
+      ratedCount: rated.length,
+    };
+  }, [testimonials]);
+
+  const filteredTestimonials = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return testimonials.filter((t) => {
+      if (q) {
+        const hay = `${t.clientName} ${t.role || ''} ${t.company || ''} ${t.country || ''} ${
+          t.associatedProject || ''
+        }`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (countryFilter !== 'All') {
+        const resolved = resolveTestimonialRegion(t.region, t.country);
+        if (resolved !== countryFilter) return false;
+      }
+      if (ratingFilter !== 'All') {
+        if (ratingFilter === 'unrated') {
+          if (isValidRating(t.rating)) return false;
+        } else {
+          if (t.rating !== Number(ratingFilter)) return false;
+        }
+      }
+      return true;
+    });
+  }, [testimonials, searchQuery, countryFilter, ratingFilter]);
 
   const handlePhotoUpload = async (file: File | undefined) => {
     if (!file) return;
@@ -113,31 +239,106 @@ export function AdminTestimonialsTab({
     }
   };
 
+  const handleCountryChange = (value: string) => {
+    setForm((prev) => {
+      const next: CmsTestimonialInput = { ...prev, country: value };
+      if (!regionManuallySet && value.trim().length >= 2) {
+        const inferred = resolveTestimonialRegion(undefined, value);
+        if (inferred !== 'Other' || value.trim().length >= 4) {
+          next.region = inferred;
+        }
+      }
+      return next;
+    });
+  };
+
   const handleSave = async (e: React.FormEvent, overrideStatus?: PublishStatus) => {
     e.preventDefault();
+    if (savingRef.current) return;
+
+    const next: CmsTestimonialInput = overrideStatus ? { ...form, status: overrideStatus } : form;
+    const cleanName = next.clientName.trim();
+    const cleanMessage = next.message.trim();
+    const cleanCountry = next.country.trim();
+
+    if (cleanName.length < 2) {
+      setFormError('Please enter the client full name (at least 2 characters).');
+      return;
+    }
+    if (cleanMessage.length < 10) {
+      setFormError('Please enter the full client testimonial (at least 10 characters).');
+      return;
+    }
+    if (next.status === 'published') {
+      if (!cleanCountry) {
+        setFormError('Please enter the client country before publishing.');
+        return;
+      }
+      if (!isValidRating(next.rating)) {
+        setFormError('Please select a genuine star rating (1 to 5 stars) before publishing.');
+        return;
+      }
+    }
+
+    // Prevent accidental duplicate submission when adding a new review.
+    if (!next.id) {
+      const normName = cleanName.toLowerCase();
+      const normMsgPrefix = cleanMessage.toLowerCase().slice(0, 80);
+      const duplicate = testimonials.find(
+        (existing) =>
+          existing.clientName.trim().toLowerCase() === normName &&
+          existing.message.trim().toLowerCase().slice(0, 80) === normMsgPrefix
+      );
+      if (duplicate) {
+        setFormError(
+          `A matching review from "${duplicate.clientName}" already exists. Edit the existing record instead of creating a duplicate.`
+        );
+        return;
+      }
+    }
+
+    setFormError(null);
+    savingRef.current = true;
     setSaving(true);
     try {
-      const next = overrideStatus ? { ...form, status: overrideStatus } : form;
       await saveCmsTestimonial(next);
       notify(
         'success',
-        next.status === 'published'
-          ? `Testimonial from "${next.clientName}" published.`
-          : `Testimonial from "${next.clientName}" saved as draft.`
+        next.id
+          ? `Updated testimonial from "${cleanName}".`
+          : next.status === 'published'
+            ? `Testimonial from "${cleanName}" published (${next.rating?.toFixed(1)}★).`
+            : `Testimonial from "${cleanName}" saved as draft.`
       );
       setEditorOpen(false);
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Could not save testimonial.');
+      const msg = err instanceof Error ? err.message : 'Could not save testimonial.';
+      setFormError(msg);
+      notify('error', msg);
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const handleToggle = async (rec: CmsTestimonialRecord) => {
     const next: PublishStatus = rec.status === 'published' ? 'draft' : 'published';
+    if (next === 'published' && (!isValidRating(rec.rating) || !(rec.country || '').trim())) {
+      notify(
+        'info',
+        'Please open Edit to confirm the client country and genuine 1–5 star rating before publishing.'
+      );
+      openEdit(rec);
+      return;
+    }
     try {
       await toggleCmsTestimonialStatus(rec.id, next);
-      notify('success', `Testimonial marked as ${next}.`);
+      notify(
+        'success',
+        next === 'published'
+          ? `Published review from "${rec.clientName}".`
+          : `Moved review from "${rec.clientName}" to drafts.`
+      );
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Could not update testimonial.');
     }
@@ -157,109 +358,240 @@ export function AdminTestimonialsTab({
     }
   };
 
+  const activeStarDisplay = hoverRating || form.rating || 0;
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold text-white">Testimonials Management</h2>
           <p className="mt-1 text-sm text-slate-400">
-            Publish genuine feedback received from clients. Published reviews display cleanly without fabricated ratings.
+            Add, rate, verify, preview, and publish genuine client reviews. Published reviews appear automatically on the website using the unified Danova card design.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => {
-            setForm({ ...EMPTY_FORM });
-            setEditorOpen(true);
-          }}
-          className="danova-gradient-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white"
+          onClick={openCreate}
+          className="danova-gradient-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white"
         >
           <Plus className="h-4 w-4" />
           Add Testimonial
         </button>
       </div>
 
+      {/* Live CMS Stats */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl border border-white/10 bg-[#0B132B] p-4">
+          <p className="text-[11px] font-medium text-slate-400">CMS Reviews</p>
+          <p className="mt-1 font-display text-2xl font-bold text-white">{stats.total}</p>
+        </div>
+        <div className="rounded-2xl border border-emerald-500/20 bg-[#0B132B] p-4">
+          <p className="text-[11px] font-medium text-slate-400">Published</p>
+          <p className="mt-1 font-display text-2xl font-bold text-emerald-400">{stats.published}</p>
+        </div>
+        <div className="rounded-2xl border border-amber-400/20 bg-[#0B132B] p-4">
+          <p className="text-[11px] font-medium text-slate-400">Drafts</p>
+          <p className="mt-1 font-display text-2xl font-bold text-amber-300">{stats.drafts}</p>
+        </div>
+        <div className="rounded-2xl border border-sky-400/20 bg-[#0B132B] p-4">
+          <p className="text-[11px] font-medium text-slate-400">CMS Avg Rating</p>
+          <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+            {stats.avg !== null ? `${stats.avg.toFixed(1)}★` : '—'}
+          </p>
+        </div>
+      </div>
+
+      {/* Search & Filter Bar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#0B132B] p-4 md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by client name, role, company, or project…"
+            className="w-full rounded-xl border border-white/12 bg-[#060A18] py-2 pr-3 pl-10 text-xs text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select
+            aria-label="Filter testimonials by region"
+            value={countryFilter}
+            onChange={(e) => setCountryFilter(e.target.value as 'All' | TestimonialRegion)}
+            className="rounded-xl border border-white/12 bg-[#060A18] px-3 py-2 text-xs text-white focus:border-[#38BDF8]"
+          >
+            <option value="All">All Regions</option>
+            {REGION_OPTIONS.map((region) => (
+              <option key={region} value={region}>
+                {region}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter testimonials by star rating"
+            value={ratingFilter}
+            onChange={(e) =>
+              setRatingFilter(e.target.value as 'All' | 'unrated' | `${TestimonialRating}`)
+            }
+            className="rounded-xl border border-white/12 bg-[#060A18] px-3 py-2 text-xs text-white focus:border-[#38BDF8]"
+          >
+            <option value="All">All Ratings</option>
+            <option value="5">5 Stars (5.0)</option>
+            <option value="4">4 Stars (4.0)</option>
+            <option value="3">3 Stars (3.0)</option>
+            <option value="2">2 Stars (2.0)</option>
+            <option value="1">1 Star (1.0)</option>
+            <option value="unrated">Unrated</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Reviews Grid */}
       {testimonials.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-[#0B132B] py-16 text-center">
           <MessageSquareQuote className="mx-auto h-8 w-8 text-slate-500" />
           <p className="mt-3 text-sm font-medium text-slate-300">No CMS testimonials yet</p>
           <p className="mt-1 text-xs text-slate-500">
-            Add genuine client feedback here to display it alongside your public testimonials section.
+            Click “Add Testimonial” to submit a genuine client review with its real star rating and verification status.
           </p>
+        </div>
+      ) : filteredTestimonials.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-[#0B132B] py-12 text-center">
+          <p className="text-sm font-medium text-slate-300">No matching testimonials</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setCountryFilter('All');
+              setRatingFilter('All');
+            }}
+            className="mt-3 cursor-pointer text-xs font-semibold text-[#38BDF8] hover:underline"
+          >
+            Clear search &amp; filters
+          </button>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {testimonials.map((t) => (
-            <div
-              key={t.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B132B] p-5"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                  <PublishBadge status={t.status} />
-                  <span className="font-mono text-[11px] text-slate-400">
-                    {t.dateReceived || t.country || 'Client Review'}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-slate-200 italic">“{t.message}”</p>
-                {t.highlightPhrase && (
-                  <p className="mt-2 text-xs text-[#38BDF8]">Highlight: “{t.highlightPhrase}”</p>
-                )}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {t.photoUrl ? (
-                    <img
-                      src={t.photoUrl}
-                      alt={t.clientName}
-                      className="h-9 w-9 shrink-0 rounded-full object-cover border border-white/15"
-                    />
-                  ) : (
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 text-xs font-bold text-[#38BDF8]">
-                      {t.clientName
-                        .split(/\s+/)
-                        .map((s) => s[0])
-                        .join('')
-                        .slice(0, 2)
-                        .toUpperCase()}
+          {filteredTestimonials.map((t) => {
+            const resolvedRegion = resolveTestimonialRegion(t.region, t.country);
+            return (
+              <div
+                key={t.id}
+                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B132B] p-5"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <PublishBadge status={t.status} />
+                      {t.isVerified && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Verified
+                        </span>
+                      )}
                     </div>
+                    <div className="flex items-center gap-2">
+                      {isValidRating(t.rating) ? (
+                        <StarRatingRow rating={t.rating} size="sm" showNumeric />
+                      ) : (
+                        <span className="text-[11px] text-slate-500">Unrated</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="mt-3 break-words text-sm leading-relaxed text-slate-200 italic">
+                    “{t.message}”
+                  </p>
+                  {t.highlightPhrase && (
+                    <p className="mt-2 text-xs text-[#38BDF8]">Highlight: “{t.highlightPhrase}”</p>
                   )}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">{t.clientName}</p>
-                    <p className="truncate text-xs text-slate-400">
-                      {[t.role, t.company].filter(Boolean).join(' · ') || 'Client'}
-                    </p>
+                  <p className="mt-2 font-mono text-[11px] text-slate-400">
+                    {[t.country, t.city, resolvedRegion !== t.country ? resolvedRegion : '', t.dateReceived]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {t.photoUrl ? (
+                      <img
+                        src={t.photoUrl}
+                        alt={t.clientName}
+                        referrerPolicy="no-referrer"
+                        className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 text-xs font-bold text-[#38BDF8]">
+                        {getClientInitials(t.clientName, t.initials)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-white">{t.clientName}</p>
+                      <p className="truncate text-xs text-slate-400">
+                        {[t.role, t.company].filter(Boolean).join(' · ') || 'Client'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggle(t)}
+                      className="cursor-pointer rounded-lg border border-white/12 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:border-[#38BDF8]/50 hover:text-white"
+                    >
+                      {t.status === 'published' ? 'Unpublish' : 'Publish'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewItem({
+                          id: t.id,
+                          clientName: t.clientName,
+                          initials: t.initials || '',
+                          role: t.role || '',
+                          company: t.company || '',
+                          country: t.country || '',
+                          region: resolvedRegion,
+                          city: t.city || '',
+                          rating: isValidRating(t.rating) ? t.rating : null,
+                          isVerified: Boolean(t.isVerified),
+                          message: t.message,
+                          highlightPhrase: t.highlightPhrase || '',
+                          photoUrl: t.photoUrl || '',
+                          associatedProject: t.associatedProject || '',
+                          platformOrDeliverable: t.platformOrDeliverable || '',
+                          dateReceived: t.dateReceived || '',
+                          layoutVariant: t.layoutVariant || 'standard',
+                          status: t.status,
+                        })
+                      }
+                      aria-label={`Preview ${t.clientName}`}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(t)}
+                      aria-label={`Edit ${t.clientName}`}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(t)}
+                      aria-label={`Delete ${t.clientName}`}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-slate-300 hover:border-rose-500/50 hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(t)}
-                    className="cursor-pointer rounded-lg border border-white/12 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:border-[#38BDF8]/50 hover:text-white"
-                  >
-                    {t.status === 'published' ? 'Unpublish' : 'Publish'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(t)}
-                    aria-label={`Edit ${t.clientName}`}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(t)}
-                    aria-label={`Delete ${t.clientName}`}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/12 text-slate-300 hover:border-rose-500/50 hover:text-rose-400"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -275,70 +607,203 @@ export function AdminTestimonialsTab({
             className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#080D20] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
-              <h3 className="font-display text-lg font-bold text-white">
-                {form.id ? 'Edit Testimonial' : 'Add Genuine Client Testimonial'}
-              </h3>
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">
+                  {form.id ? 'Edit Testimonial' : 'Add Genuine Client Testimonial'}
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  {form.id
+                    ? 'Updates the existing review card in place without creating duplicates.'
+                    : 'Select the actual rating and only verify genuine client feedback.'}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
+                aria-label="Close testimonial form"
                 className="cursor-pointer text-slate-400 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+              {formError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/35 bg-rose-950/40 px-4 py-3 text-xs text-rose-100"
+                >
+                  {formError}
+                </div>
+              )}
+
+              {/* Interactive 5-Star Rating Selector */}
+              <div className="rounded-2xl border border-sky-400/20 bg-[#0B132B] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-white">
+                      Star Rating <span className="text-rose-400">*</span>
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Choose the genuine rating received (1.0 – 5.0). Required before publishing.
+                    </p>
+                  </div>
+                  <div className="font-display text-sm font-bold tabular-nums text-white">
+                    {form.rating ? (
+                      <span>
+                        {form.rating.toFixed(1)} / 5.0{' '}
+                        <span className="text-xs font-normal text-amber-300">
+                          · {RATING_LABELS[form.rating]}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-xs font-normal text-amber-300">Select rating</span>
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  className="mt-3 flex flex-wrap items-center gap-2"
+                  onMouseLeave={() => setHoverRating(0)}
+                >
+                  {([1, 2, 3, 4, 5] as TestimonialRating[]).map((value) => {
+                    const filled = value <= activeStarDisplay;
+                    const selected = form.rating === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onMouseEnter={() => setHoverRating(value)}
+                        onClick={() => {
+                          setForm((p) => ({ ...p, rating: value }));
+                          setFormError(null);
+                        }}
+                        aria-label={`Set rating to ${value.toFixed(1)} out of 5 stars`}
+                        aria-pressed={selected}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                          selected
+                            ? 'border-amber-400/60 bg-amber-400/15 text-amber-200 shadow-sm'
+                            : filled
+                              ? 'border-amber-400/35 bg-amber-400/10 text-amber-200'
+                              : 'border-white/10 bg-[#060A18] text-slate-400 hover:border-white/25 hover:text-white'
+                        }`}
+                      >
+                        <Star
+                          className={`h-4 w-4 ${
+                            filled ? 'fill-amber-400 text-amber-400' : 'fill-transparent text-slate-600'
+                          }`}
+                        />
+                        <span className="tabular-nums">{value.toFixed(1)}</span>
+                      </button>
+                    );
+                  })}
+                  {form.rating !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((p) => ({ ...p, rating: null }))}
+                      className="ml-auto cursor-pointer text-[11px] text-slate-400 hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Client Details */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-slate-300">
-                  Client name *
+                  Client Full Name <span className="text-rose-400">*</span>
                   <input
                     type="text"
                     required
                     value={form.clientName}
                     onChange={(e) => setForm((p) => ({ ...p, clientName: e.target.value }))}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    placeholder="e.g. Jordan Patel"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  Role / position (optional)
+                  Client Initials (optional)
                   <input
                     type="text"
-                    value={form.role}
-                    onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))}
-                    placeholder="e.g. Founder"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    maxLength={4}
+                    value={form.initials}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        initials: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
+                      }))
+                    }
+                    placeholder={`Auto: ${getClientInitials(form.clientName)}`}
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm uppercase text-white placeholder:normal-case placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  Business / company (optional)
-                  <input
-                    type="text"
-                    value={form.company}
-                    onChange={(e) => setForm((p) => ({ ...p, company: e.target.value }))}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
-                  />
-                </label>
-                <label className="block text-xs font-medium text-slate-300">
-                  Country (optional)
+                  Client Country <span className="text-rose-400">*</span>
                   <input
                     type="text"
                     value={form.country}
-                    onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
+                    onChange={(e) => handleCountryChange(e.target.value)}
                     placeholder="e.g. United Kingdom"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  City (optional)
+                  Client City or Location (optional)
                   <input
                     type="text"
                     value={form.city}
                     onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    placeholder="e.g. London"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  Date received (optional)
+                  Client Region
+                  <select
+                    value={form.region}
+                    onChange={(e) => {
+                      setRegionManuallySet(true);
+                      setForm((p) => ({ ...p, region: e.target.value as TestimonialRegion }));
+                    }}
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                  >
+                    {REGION_OPTIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block text-xs font-medium text-slate-300">
+                  Client Professional Role (optional)
+                  <input
+                    type="text"
+                    value={form.role}
+                    onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))}
+                    placeholder="e.g. Founder & CEO"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
+                  />
+                </label>
+
+                <label className="block text-xs font-medium text-slate-300">
+                  Company or Business Name (optional)
+                  <input
+                    type="text"
+                    value={form.company}
+                    onChange={(e) => setForm((p) => ({ ...p, company: e.target.value }))}
+                    placeholder="e.g. Northstar Analytics"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
+                  />
+                </label>
+
+                <label className="block text-xs font-medium text-slate-300">
+                  Review Date (optional)
                   <input
                     type="date"
                     value={form.dateReceived}
@@ -346,55 +811,61 @@ export function AdminTestimonialsTab({
                     className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  Associated project (optional)
+                  Related Project (optional)
                   <input
                     type="text"
                     value={form.associatedProject}
                     onChange={(e) => setForm((p) => ({ ...p, associatedProject: e.target.value }))}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    placeholder="e.g. SaaS Website Redesign"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
+
                 <label className="block text-xs font-medium text-slate-300">
-                  Platform / deliverable (optional)
+                  Platform or Service (optional)
                   <input
                     type="text"
                     value={form.platformOrDeliverable}
                     onChange={(e) =>
                       setForm((p) => ({ ...p, platformOrDeliverable: e.target.value }))
                     }
-                    placeholder="e.g. Shopify Store"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                    placeholder="e.g. Shopify Store / WordPress"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                   />
                 </label>
               </div>
 
               <label className="block text-xs font-medium text-slate-300">
-                Testimonial message *
+                Full Client Testimonial <span className="text-rose-400">*</span>
                 <textarea
                   required
                   rows={4}
                   value={form.message}
                   onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
                   placeholder="Enter the client's genuine feedback verbatim."
-                  className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2.5 text-sm text-white focus:border-[#38BDF8]"
+                  className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                 />
               </label>
 
               <label className="block text-xs font-medium text-slate-300">
-                Key highlight phrase (optional)
+                Key Highlight (optional)
                 <input
                   type="text"
                   value={form.highlightPhrase}
                   onChange={(e) => setForm((p) => ({ ...p, highlightPhrase: e.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white focus:border-[#38BDF8]"
+                  placeholder="A concise takeaway quote highlighted inside the card"
+                  className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                 />
               </label>
 
-              {/* Client photo or logo */}
-              <div className="rounded-xl border border-white/10 bg-[#0B132B] p-4 space-y-2.5">
+              {/* Client profile image */}
+              <div className="space-y-2.5 rounded-xl border border-white/10 bg-[#0B132B] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-white">Client Photo or Logo (optional)</p>
+                  <p className="text-xs font-semibold text-white">
+                    Client Profile Image or Logo (optional)
+                  </p>
                   <div className="flex gap-2">
                     <input
                       ref={photoFileRef}
@@ -430,14 +901,33 @@ export function AdminTestimonialsTab({
                   type="text"
                   value={form.photoUrl}
                   onChange={(e) => setForm((p) => ({ ...p, photoUrl: e.target.value }))}
-                  placeholder="https://... (optional)"
-                  className="w-full rounded-xl border border-white/12 bg-[#060A18] px-3 py-2 text-xs text-white focus:border-[#38BDF8]"
+                  placeholder="https://... (leave blank to display initials badge)"
+                  className="w-full rounded-xl border border-white/12 bg-[#060A18] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                 />
               </div>
 
+              {/* Verification Status */}
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
+                <input
+                  type="checkbox"
+                  checked={form.isVerified}
+                  onChange={(e) => setForm((p) => ({ ...p, isVerified: e.target.checked }))}
+                  className="mt-0.5 h-4 w-4 rounded border-white/25 bg-[#060A18] accent-emerald-500"
+                />
+                <div className="text-xs leading-relaxed">
+                  <span className="font-semibold text-white">Verified Client Review</span>
+                  <p className="text-slate-400">
+                    Only check this box if you have genuinely verified this client and received
+                    permission to publish their review. Unchecked reviews will not display the
+                    Verified Client badge.
+                  </p>
+                </div>
+              </label>
+
+              {/* Card Style & Publication Status */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="flex items-center gap-2 text-xs text-slate-300">
-                  Card style:
+                  Card accent:
                   <select
                     value={form.layoutVariant}
                     onChange={(e) =>
@@ -454,7 +944,7 @@ export function AdminTestimonialsTab({
                 </label>
 
                 <label className="flex items-center gap-2 text-xs text-slate-300">
-                  Status:
+                  Publication status:
                   <select
                     value={form.status}
                     onChange={(e) =>
@@ -462,8 +952,8 @@ export function AdminTestimonialsTab({
                     }
                     className="rounded-lg border border-white/15 bg-[#060A18] px-3 py-1.5 text-xs text-white"
                   >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
+                    <option value="draft">Draft (hidden from public)</option>
+                    <option value="published">Published (live on website)</option>
                   </select>
                 </label>
               </div>
@@ -476,7 +966,7 @@ export function AdminTestimonialsTab({
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-[#38BDF8]/50"
               >
                 <Eye className="h-4 w-4 text-[#38BDF8]" />
-                Preview
+                Preview Card
               </button>
               <div className="flex gap-2">
                 <button
@@ -493,7 +983,7 @@ export function AdminTestimonialsTab({
                   onClick={(e) => handleSave(e, 'published')}
                   className="danova-gradient-btn cursor-pointer rounded-xl px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
                 >
-                  {saving ? 'Saving…' : 'Publish Review'}
+                  {saving ? 'Saving…' : form.id ? 'Update & Publish' : 'Publish Review'}
                 </button>
               </div>
             </div>
@@ -501,62 +991,29 @@ export function AdminTestimonialsTab({
         </div>
       )}
 
-      {/* Preview Modal */}
+      {/* Exact Public Card Preview Modal */}
       {previewItem && (
         <div
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-[80] flex items-center justify-center bg-[#030611]/85 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-sky-400/30 bg-[#0B132B] p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-3">
-              <span className="text-xs font-semibold text-[#38BDF8]">Client Review Preview</span>
+          <div className="w-full max-w-lg space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-semibold text-[#38BDF8]">
+                Live Public Card Preview ({previewItem.status === 'published' ? 'Published' : 'Draft'})
+              </span>
               <button
                 type="button"
                 onClick={() => setPreviewItem(null)}
-                className="cursor-pointer text-slate-400 hover:text-white"
+                aria-label="Close preview"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-[#0B132B] px-2.5 py-1 text-xs text-slate-300 hover:text-white"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
+                Close
               </button>
             </div>
-            <MessageSquareQuote className="h-6 w-6 text-sky-400/40" />
-            <p className="mt-2 text-sm leading-relaxed text-slate-200 italic">
-              “{previewItem.message || 'Client feedback preview...'}”
-            </p>
-            {previewItem.highlightPhrase && (
-              <div className="mt-3 rounded-lg border border-sky-400/15 bg-sky-500/[0.04] p-2.5 text-xs text-slate-300">
-                <span className="font-semibold text-[#38BDF8]">Highlight: </span>“
-                {previewItem.highlightPhrase}”
-              </div>
-            )}
-            <div className="mt-5 flex items-center gap-3 border-t border-white/[0.08] pt-4">
-              {previewItem.photoUrl ? (
-                <img
-                  src={previewItem.photoUrl}
-                  alt={previewItem.clientName}
-                  className="h-10 w-10 rounded-full object-cover border border-white/15"
-                />
-              ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-xs font-bold text-white">
-                  {(previewItem.clientName || 'CL')
-                    .split(/\s+/)
-                    .map((s) => s[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
-              )}
-              <div>
-                <p className="text-sm font-semibold text-white">
-                  {previewItem.clientName || 'Client Name'}
-                </p>
-                <p className="text-xs text-slate-400">
-                  {[previewItem.role, previewItem.company, previewItem.country]
-                    .filter(Boolean)
-                    .join(' · ') || 'Client'}
-                </p>
-              </div>
-            </div>
+            <TestimonialCardView item={toPreviewTestimonial(previewItem)} />
           </div>
         </div>
       )}
