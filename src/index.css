@@ -67,9 +67,250 @@
 }
 
 .danova-hero-aura {
+  background-color: #050914;
+}
+
+/* Premium animated hero background layers */
+.danova-hero-bg-root {
+  --hero-px: 0;
+  --hero-py: 0;
+}
+
+.danova-hero-base {
   background:
-    radial-gradient(circle at 72% 44%, rgba(124, 58, 237, 0.24) 0%, rgba(59, 130, 246, 0.14) 28%, rgba(6, 10, 24, 0) 62%),
-    radial-gradient(circle at 58% 60%, rgba(34, 211, 238, 0.14) 0%, rgba(6, 10, 24, 0) 48%);
+    linear-gradient(155deg, #040814 0%, #060C1E 44%, #091532 76%, #060B1A 100%);
+}
+
+.danova-hero-mesh-1 {
+  background:
+    radial-gradient(ellipse 56% 52% at 74% 42%, rgba(56, 189, 248, 0.24) 0%, rgba(37, 99, 235, 0.16) 36%, rgba(6, 10, 24, 0) 70%),
+    radial-gradient(ellipse 46% 42% at 24% 78%, rgba(14, 165, 233, 0.16) 0%, rgba(30, 58, 138, 0.1) 42%, rgba(6, 10, 24, 0) 72%);
+  animation: heroMeshDriftA 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.danova-hero-mesh-2 {
+  background:
+    radial-gradient(ellipse 48% 48% at 62% 28%, rgba(34, 211, 238, 0.16) 0%, rgba(59, 130, 246, 0.11) 38%, rgba(6, 10, 24, 0) 70%),
+    radial-gradient(ellipse 44% 40% at 84% 72%, rgba(99, 102, 241, 0.2) 0%, rgba(124, 58, 237, 0.1) 38%, rgba(6, 10, 24, 0) 72%);
+  animation: heroMeshDriftB 28s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.danova-hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform, opacity;
+}
+
+.danova-hero-orb-1 {
+  top: 8%;
+  right: 8%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.28) 0%, rgba(59, 130, 246, 0.14) 50%, rgba(6, 10, 24, 0) 75%);
+  animation: heroOrbFloat1 18s ease-in-out infinite alternate;
+}
+
+.danova-hero-orb-2 {
+  bottom: -6%;
+  left: 6%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(14, 165, 233, 0.12) 48%, rgba(6, 10, 24, 0) 75%);
+  animation: heroOrbFloat2 24s ease-in-out infinite alternate;
+}
+
+.danova-hero-orb-3 {
+  top: 32%;
+  left: 44%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(56, 189, 248, 0.1) 50%, rgba(6, 10, 24, 0) 75%);
+  animation: heroOrbFloat3 26s ease-in-out infinite alternate;
+}
+
+@media (min-width: 640px) {
+  .danova-hero-orb {
+    filter: blur(78px);
+  }
+  .danova-hero-orb-1 {
+    width: 380px;
+    height: 380px;
+  }
+  .danova-hero-orb-2 {
+    width: 420px;
+    height: 420px;
+  }
+  .danova-hero-orb-3 {
+    width: 440px;
+    height: 440px;
+  }
+}
+
+.danova-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 62% 48%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.28) 56%, transparent 82%);
+  mask-image: radial-gradient(ellipse 72% 72% at 62% 48%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.28) 56%, transparent 82%);
+  opacity: 0.7;
+}
+
+.danova-hero-parallax-slow {
+  transform: translate3d(calc(var(--hero-px) * -10px), calc(var(--hero-py) * -8px), 0);
+  will-change: transform;
+}
+
+.danova-hero-parallax-mid {
+  transform: translate3d(calc(var(--hero-px) * 14px), calc(var(--hero-py) * 11px), 0);
+  will-change: transform;
+}
+
+.danova-hero-parallax-deep {
+  transform: translate3d(calc(var(--hero-px) * 20px), calc(var(--hero-py) * 15px), 0);
+  will-change: transform;
+}
+
+.danova-hero-orbit-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heroOrbitPulseA 26s ease-in-out infinite alternate;
+}
+
+.danova-hero-orbit-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heroOrbitRotate 68s linear infinite;
+}
+
+.danova-hero-curve-drift {
+  animation: heroCurveFloat 16s ease-in-out infinite alternate;
+}
+
+.danova-hero-curve-drift-alt {
+  animation: heroCurveFloatAlt 20s ease-in-out infinite alternate;
+}
+
+.danova-hero-wave {
+  will-change: transform;
+}
+
+.danova-hero-wave-1 {
+  animation: heroWaveSlideA 16s ease-in-out infinite alternate;
+}
+
+.danova-hero-wave-2 {
+  animation: heroWaveSlideB 22s ease-in-out infinite alternate;
+}
+
+.danova-hero-particle {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.55;
+  will-change: transform, opacity;
+}
+
+.danova-particle-a {
+  animation: heroParticleFloatA ease-in-out infinite;
+}
+
+.danova-particle-b {
+  animation: heroParticleFloatB ease-in-out infinite;
+}
+
+.danova-particle-c {
+  animation: heroParticleFloatC ease-in-out infinite;
+}
+
+.danova-hero-scrim {
+  background:
+    radial-gradient(ellipse 52% 68% at 22% 48%, rgba(5, 9, 20, 0.58) 0%, rgba(5, 9, 20, 0.16) 60%, rgba(5, 9, 20, 0) 100%),
+    linear-gradient(180deg, rgba(6, 10, 24, 0.32) 0%, rgba(6, 10, 24, 0) 20%, rgba(6, 10, 24, 0) 80%, rgba(8, 13, 32, 0.85) 100%);
+}
+
+@keyframes heroMeshDriftA {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.88; }
+  50% { transform: translate3d(2%, 2%, 0) scale(1.04); opacity: 1; }
+  100% { transform: translate3d(-1%, 3%, 0) scale(1.02); opacity: 0.9; }
+}
+
+@keyframes heroMeshDriftB {
+  0% { transform: translate3d(2%, 1%, 0) scale(1.03); opacity: 0.78; }
+  50% { transform: translate3d(-2%, -2%, 0) scale(1); opacity: 0.96; }
+  100% { transform: translate3d(1%, -1%, 0) scale(1.04); opacity: 0.84; }
+}
+
+@keyframes heroOrbFloat1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate3d(-28px, 22px, 0) scale(1.08); opacity: 0.92; }
+  100% { transform: translate3d(18px, -16px, 0) scale(0.96); opacity: 0.76; }
+}
+
+@keyframes heroOrbFloat2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.65; }
+  50% { transform: translate3d(34px, -24px, 0) scale(1.1); opacity: 0.88; }
+  100% { transform: translate3d(-16px, -10px, 0) scale(0.98); opacity: 0.72; }
+}
+
+@keyframes heroOrbFloat3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.96); opacity: 0.55; }
+  50% { transform: translate3d(-24px, -20px, 0) scale(1.06); opacity: 0.8; }
+  100% { transform: translate3d(26px, 16px, 0) scale(1); opacity: 0.62; }
+}
+
+@keyframes heroWaveSlideA {
+  0% { transform: translate3d(-3%, 10px, 0) scaleY(0.98); }
+  50% { transform: translate3d(2%, -8px, 0) scaleY(1.05); }
+  100% { transform: translate3d(-2%, 4px, 0) scaleY(1); }
+}
+
+@keyframes heroWaveSlideB {
+  0% { transform: translate3d(3%, -6px, 0) scaleY(1.04); }
+  50% { transform: translate3d(-3%, 8px, 0) scaleY(0.96); }
+  100% { transform: translate3d(2%, -4px, 0) scaleY(1.02); }
+}
+
+@keyframes heroOrbitPulseA {
+  0% { transform: scale(0.98) rotate(0deg); opacity: 0.65; }
+  100% { transform: scale(1.03) rotate(6deg); opacity: 0.95; }
+}
+
+@keyframes heroOrbitRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes heroCurveFloat {
+  0% { transform: translate3d(0, -6px, 0); opacity: 0.6; }
+  100% { transform: translate3d(0, 10px, 0); opacity: 0.95; }
+}
+
+@keyframes heroCurveFloatAlt {
+  0% { transform: translate3d(0, 8px, 0); opacity: 0.45; }
+  100% { transform: translate3d(0, -8px, 0); opacity: 0.82; }
+}
+
+@keyframes heroParticleFloatA {
+  0% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.28; }
+  35% { transform: translate3d(12px, -22px, 0) scale(1.15); opacity: 0.82; }
+  70% { transform: translate3d(-10px, -40px, 0) scale(1); opacity: 0.55; }
+  100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.28; }
+}
+
+@keyframes heroParticleFloatB {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.22; }
+  40% { transform: translate3d(-16px, -18px, 0) scale(1.2); opacity: 0.72; }
+  75% { transform: translate3d(10px, 14px, 0) scale(0.92); opacity: 0.45; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.22; }
+}
+
+@keyframes heroParticleFloatC {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.3; }
+  50% { transform: translate3d(18px, -14px, 0) scale(1.25); opacity: 0.85; }
+  100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.3; }
 }
 
 .danova-card {
@@ -166,6 +407,23 @@
   }
   .danova-floating {
     animation: none !important;
+  }
+  .danova-hero-mesh-1,
+  .danova-hero-mesh-2,
+  .danova-hero-orb,
+  .danova-hero-orbit-a,
+  .danova-hero-orbit-b,
+  .danova-hero-curve-drift,
+  .danova-hero-curve-drift-alt,
+  .danova-hero-wave,
+  .danova-hero-particle {
+    animation: none !important;
+    transform: none !important;
+  }
+  .danova-hero-parallax-slow,
+  .danova-hero-parallax-mid,
+  .danova-hero-parallax-deep {
+    transform: none !important;
   }
 }
 

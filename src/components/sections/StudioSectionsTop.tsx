@@ -40,6 +40,7 @@ import type { SiteContentSettings } from '../../types/cms';
 import { AnimatedCounter } from '../AnimatedCounter';
 import { CvPreviewCard } from '../CvPreviewCard';
 import { DanovaLogo } from '../DanovaLogo';
+import { HeroAnimatedBackground } from '../HeroAnimatedBackground';
 
 interface StudioSectionsTopProps {
   projects?: PortfolioProject[];
@@ -214,7 +215,8 @@ export function StudioSectionsTop({
         data-section="2"
         className="danova-hero-aura relative overflow-hidden border-b border-white/[0.07]"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:gap-10 lg:py-24">
+        <HeroAnimatedBackground />
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:gap-10 lg:py-24">
           <div className="lg:col-span-7">
             <div className="hero-animate-1 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-400">
               <span className="relative flex h-2 w-2">
