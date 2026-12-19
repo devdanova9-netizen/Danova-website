@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Copy,
   Linkedin,
+  Loader2,
   Mail,
   MessageCircle,
 } from 'lucide-react';
@@ -18,6 +19,9 @@ import {
   TOOLS_APPROACH,
   WHY_DANOVA,
 } from '../../data/studioContent';
+import { isSafeUrl, submitPublicEnquiry } from '../../lib/cmsService';
+import type { PortfolioProject } from '../../types';
+import type { CmsTestimonialRecord, SiteContentSettings } from '../../types/cms';
 import { DanovaLogo } from '../DanovaLogo';
 import { TestimonialsSection } from '../TestimonialsSection';
 
@@ -28,12 +32,18 @@ export interface ContactPrefill {
 }
 
 interface StudioSectionsBottomProps {
+  projects?: PortfolioProject[];
+  cmsTestimonials?: CmsTestimonialRecord[];
+  siteSettings?: SiteContentSettings | null;
   onOpenProject: (slug: string) => void;
   onOpenCaseStudy: (slug: string) => void;
   prefill: ContactPrefill | null;
 }
 
 export function StudioSectionsBottom({
+  projects = ALL_PROJECTS,
+  cmsTestimonials = [],
+  siteSettings,
   onOpenProject,
   onOpenCaseStudy,
   prefill,
@@ -43,17 +53,28 @@ export function StudioSectionsBottom({
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
   const [platform, setPlatform] = useState('WordPress Website');
   const [timeline, setTimeline] = useState('Flexible / Exploring');
   const [message, setMessage] = useState('');
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [preparedBrief, setPreparedBrief] = useState<string | null>(null);
+  const [enquirySaved, setEnquirySaved] = useState(false);
+
+  const primaryEmail = siteSettings?.contactPrimaryEmail || DANOVA_LINKS.emailPrimary;
+  const secondaryEmail = siteSettings?.contactSecondaryEmail || DANOVA_LINKS.emailSecondary;
+  const whatsappUrl =
+    siteSettings?.contactWhatsappUrl && isSafeUrl(siteSettings.contactWhatsappUrl)
+      ? siteSettings.contactWhatsappUrl
+      : DANOVA_LINKS.whatsapp;
 
   useEffect(() => {
     if (!prefill) return;
     setPlatform(prefill.categoryLabel);
     setMessage((prev) => (prev.trim() ? prev : prefill.note));
     setPreparedBrief(null);
+    setEnquirySaved(false);
   }, [prefill]);
 
   const copyText = (key: string, text: string) => {
@@ -62,10 +83,11 @@ export function StudioSectionsBottom({
     window.setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  const handlePrepareEnquiry = (e: React.FormEvent) => {
+  const handlePrepareEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
+    const trimmedCompany = company.trim();
     const trimmedMsg = message.trim();
 
     if (!trimmedName || !trimmedEmail || !trimmedMsg) {
@@ -78,28 +100,51 @@ export function StudioSectionsBottom({
     }
 
     setFormError('');
+    setSubmitting(true);
     const brief = [
       `Project Enquiry for Danova`,
       `Name: ${trimmedName}`,
       `Email: ${trimmedEmail}`,
+      ...(trimmedCompany ? [`Company: ${trimmedCompany}`] : []),
       `Project Type: ${platform}`,
       `Timeline: ${timeline}`,
       ``,
       `Details:`,
       trimmedMsg,
     ].join('\n');
-    setPreparedBrief(brief);
+
+    try {
+      await submitPublicEnquiry({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        company: trimmedCompany,
+        serviceRequested: platform,
+        timeline,
+        message: trimmedMsg,
+      });
+      setEnquirySaved(true);
+      setPreparedBrief(brief);
+    } catch (err) {
+      setEnquirySaved(false);
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save your enquiry right now. Please try again or reach out directly via email or WhatsApp.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const mailtoHref = preparedBrief
-    ? `mailto:${DANOVA_LINKS.emailPrimary},${DANOVA_LINKS.emailSecondary}?subject=${encodeURIComponent(
+    ? `mailto:${primaryEmail},${secondaryEmail}?subject=${encodeURIComponent(
         `Website Project Enquiry — ${platform} (${fullName.trim()})`
       )}&body=${encodeURIComponent(preparedBrief)}`
     : '#contact';
 
   const whatsappHref = preparedBrief
     ? `${DANOVA_LINKS.whatsappBase}?text=${encodeURIComponent(preparedBrief)}`
-    : DANOVA_LINKS.whatsapp;
+    : whatsappUrl;
 
   return (
     <>
@@ -123,7 +168,7 @@ export function StudioSectionsBottom({
 
           <div className="mt-12 space-y-6">
             {CASE_STUDIES.map((study, idx) => {
-              const project = ALL_PROJECTS.find((p) => p.slug === study.slug);
+              const project = projects.find((p) => p.slug === study.slug);
               if (!project) return null;
               return (
                 <article
@@ -393,8 +438,12 @@ export function StudioSectionsBottom({
         </div>
       </section>
 
-      {/* SECTION 20: Testimonials & Client Feedback Framework (8 Placeholders across US, UK, Canada, Nigeria) */}
-      <TestimonialsSection />
+      {/* SECTION 20: Testimonials & Client Feedback */}
+      <TestimonialsSection
+        cmsTestimonials={cmsTestimonials}
+        headingOverride={siteSettings?.testimonialsHeading}
+        subheadingOverride={siteSettings?.testimonialsSubheading}
+      />
 
       {/* SECTION 21: Frequently asked questions */}
       <section
@@ -457,8 +506,8 @@ export function StudioSectionsBottom({
 
             <div className="mt-8 space-y-3">
               {[
-                { key: 'email1', label: 'Primary Email', value: DANOVA_LINKS.emailPrimary },
-                { key: 'email2', label: 'Studio Email', value: DANOVA_LINKS.emailSecondary },
+                { key: 'email1', label: 'Primary Email', value: primaryEmail },
+                { key: 'email2', label: 'Studio Email', value: secondaryEmail },
               ].map((item) => (
                 <div
                   key={item.key}
@@ -495,7 +544,7 @@ export function StudioSectionsBottom({
 
             <div className="mt-6 grid grid-cols-2 gap-3">
               <a
-                href={DANOVA_LINKS.whatsapp}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="danova-gradient-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white whitespace-nowrap shadow-md shadow-sky-500/20"
@@ -537,16 +586,18 @@ export function StudioSectionsBottom({
             <div className="danova-card rounded-2xl p-6 sm:p-8">
               {preparedBrief ? (
                 <div>
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
                     <Check className="h-5 w-5" />
                   </div>
                   <h3 className="font-display mt-4 text-2xl font-semibold text-white">
-                    Your enquiry brief is ready to send
+                    {enquirySaved
+                      ? 'Your enquiry has been received!'
+                      : 'Your enquiry brief is ready to send'}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    Because no automated email server is configured on this website yet, this form
-                    does not send messages in the background. Choose how you would like to send your
-                    validated brief directly:
+                    Thank you for reaching out to Danova. Your message has been safely saved for
+                    Amoo Daniel Damilare to review. You can also follow up instantly via email or
+                    WhatsApp below:
                   </p>
 
                   <pre className="mt-5 overflow-x-auto rounded-xl border border-white/10 bg-[#060A18] p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
@@ -580,28 +631,29 @@ export function StudioSectionsBottom({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPreparedBrief(null)}
+                      onClick={() => {
+                        setPreparedBrief(null);
+                        setEnquirySaved(false);
+                        setFullName('');
+                        setEmail('');
+                        setCompany('');
+                        setMessage('');
+                      }}
                       className="cursor-pointer px-3 py-2.5 text-xs text-slate-400 hover:text-white"
                     >
-                      Edit details
+                      Send another enquiry
                     </button>
                   </div>
-
-                  <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-slate-400">
-                    To enable automatic server-side delivery in the future, connect a backend
-                    endpoint with a transactional email service (such as Resend, Postmark, or SMTP)
-                    using server-side environment variables for credentials.
-                  </p>
                 </div>
               ) : (
                 <form onSubmit={handlePrepareEnquiry} noValidate className="space-y-5">
                   <div>
                     <h3 className="font-display text-xl font-semibold text-white">
-                      Prepare a project enquiry
+                      Send a project enquiry
                     </h3>
                     <p className="mt-1 text-xs text-slate-400">
-                      Validates your brief and generates a ready-to-send email or WhatsApp message
-                      (no fake background submission).
+                      Submit your project brief directly to Danova — Daniel will review and reply via
+                      email.
                     </p>
                   </div>
 
@@ -625,6 +677,16 @@ export function StudioSectionsBottom({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@company.com"
+                        className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
+                      />
+                    </label>
+                    <label className="block text-xs font-medium text-slate-300 sm:col-span-2">
+                      Company or brand name (optional)
+                      <input
+                        type="text"
+                        value={company}
+                        onChange={(e) => setCompany(e.target.value)}
+                        placeholder="Your company or startup"
                         className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060A18] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#38BDF8]"
                       />
                     </label>
@@ -688,9 +750,17 @@ export function StudioSectionsBottom({
 
                   <button
                     type="submit"
-                    className="danova-gradient-btn w-full cursor-pointer rounded-full px-6 py-3.5 text-sm font-semibold text-white"
+                    disabled={submitting}
+                    className="danova-gradient-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
                   >
-                    Prepare Enquiry Brief
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Sending Enquiry…
+                      </>
+                    ) : (
+                      'Send Project Enquiry'
+                    )}
                   </button>
                 </form>
               )}
@@ -710,7 +780,7 @@ export function StudioSectionsBottom({
                 estate websites, restaurant websites, and other business websites.
               </p>
               <p className="mt-3 text-xs text-slate-500">
-                All {ALL_PROJECTS.length} portfolio entries are displayed using the exact original
+                All {projects.length} portfolio entries are displayed using the exact original
                 uploaded design images across design niches (SaaS &amp; Technology, Landing Pages)
                 and website platforms (WordPress, Wix, Shopify), alongside builds on Zoho, GoDaddy,
                 and Lovable AI.
@@ -736,7 +806,7 @@ export function StudioSectionsBottom({
                 {CATEGORY_META.map((cat) => (
                   <li key={cat.id}>
                     <a href={`#${cat.sectionId}`} className="hover:text-white">
-                      {cat.shortLabel} ({cat.count})
+                      {cat.shortLabel} ({projects.filter((p) => p.category === cat.id).length})
                     </a>
                   </li>
                 ))}
@@ -747,13 +817,13 @@ export function StudioSectionsBottom({
               <h3 className="font-display text-sm font-semibold text-white">Connect</h3>
               <ul className="mt-3 space-y-2 text-xs text-slate-400">
                 <li>
-                  <a href={`mailto:${DANOVA_LINKS.emailPrimary}`} className="hover:text-white">
-                    {DANOVA_LINKS.emailPrimary}
+                  <a href={`mailto:${primaryEmail}`} className="hover:text-white">
+                    {primaryEmail}
                   </a>
                 </li>
                 <li>
-                  <a href={`mailto:${DANOVA_LINKS.emailSecondary}`} className="hover:text-white">
-                    {DANOVA_LINKS.emailSecondary}
+                  <a href={`mailto:${secondaryEmail}`} className="hover:text-white">
+                    {secondaryEmail}
                   </a>
                 </li>
                 <li>
@@ -772,7 +842,7 @@ export function StudioSectionsBottom({
                   </a>
                 </li>
                 <li>
-                  <a href={DANOVA_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
                     WhatsApp
                   </a>
                 </li>

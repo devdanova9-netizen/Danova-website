@@ -4,7 +4,9 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminPortal } from './components/admin/AdminPortal';
 import { CaseStudyView } from './components/CaseStudyView';
+import { CmsErrorBoundary } from './components/CmsErrorBoundary';
 import { PortfolioCard } from './components/PortfolioCard';
 import { ProjectImageViewer } from './components/ProjectImageViewer';
 import {
@@ -12,21 +14,25 @@ import {
   type ContactPrefill,
 } from './components/sections/StudioSectionsBottom';
 import { StudioSectionsTop } from './components/sections/StudioSectionsTop';
-import {
-  ALL_PROJECTS,
-  CASE_STUDIES,
-  CATEGORY_META,
-  getProjectBySlug,
-} from './data/projects';
+import { CASE_STUDIES, CATEGORY_META } from './data/projects';
+import { usePublicCmsData } from './hooks/usePublicCmsData';
 import { useGlobalScrollReveal } from './hooks/useScrollReveal';
 import type { PortfolioProject, ProjectCategory } from './types';
 
 type ActiveRoute =
   | { kind: 'home' }
+  | { kind: 'admin' }
   | { kind: 'project'; slug: string }
   | { kind: 'case-study'; slug: string };
 
-function parseHash(): ActiveRoute {
+function isAdminPath(): boolean {
+  const path = (window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+  const hash = (window.location.hash || '').replace(/\/+$/, '').toLowerCase();
+  return path === '/danova-control-panel' || hash === '#/danova-control-panel';
+}
+
+function parseRoute(): ActiveRoute {
+  if (isAdminPath()) return { kind: 'admin' };
   const raw = window.location.hash || '';
   const projectMatch = raw.match(/^#\/(?:project|demo)\/([a-z0-9-]+)$/);
   if (projectMatch) return { kind: 'project', slug: projectMatch[1] };
@@ -53,31 +59,39 @@ function categoryToFormLabel(cat: ProjectCategory): string {
 }
 
 export default function App() {
-  const [route, setRoute] = useState<ActiveRoute>(parseHash);
+  const [route, setRoute] = useState<ActiveRoute>(parseRoute);
   const [activeCategory, setActiveCategory] = useState<ProjectCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [prefill, setPrefill] = useState<ContactPrefill | null>(null);
   const [savedScrollY, setSavedScrollY] = useState(0);
 
+  const { projects: allProjects, publishedCmsTestimonials, siteSettings } = usePublicCmsData();
+
   useGlobalScrollReveal();
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onRouteChange = () => setRoute(parseRoute());
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
   }, []);
 
   useEffect(() => {
-    if (route.kind === 'project') {
-      const p = getProjectBySlug(route.slug);
+    if (route.kind === 'admin') {
+      document.title = 'Danova Control Panel';
+    } else if (route.kind === 'project') {
+      const p = allProjects.find((item) => item.slug === route.slug);
       document.title = p ? `${p.name} — Portfolio Design | Danova` : 'Project Not Found | Danova';
     } else if (route.kind === 'case-study') {
-      const p = getProjectBySlug(route.slug);
+      const p = allProjects.find((item) => item.slug === route.slug);
       document.title = p ? `${p.name} — Case Study | Danova` : 'Case Study | Danova';
     } else {
       document.title = 'Danova — Website Design Studio by Amoo Daniel Damilare';
     }
-  }, [route]);
+  }, [allProjects, route]);
 
   const openProject = useCallback(
     (slug: string) => {
@@ -96,6 +110,12 @@ export default function App() {
     },
     [route.kind]
   );
+
+  const exitAdminToSite = useCallback(() => {
+    window.history.replaceState(null, '', '/');
+    setRoute({ kind: 'home' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const returnHome = useCallback(
     (targetAnchor?: string) => {
@@ -166,7 +186,7 @@ export default function App() {
       'landing-pages': [],
       saas: [],
     };
-    for (const project of ALL_PROJECTS) {
+    for (const project of allProjects) {
       if (activeCategory !== 'all' && project.category !== activeCategory) continue;
       if (q) {
         const hay = `${project.name} ${project.industry} ${project.designDirection} ${project.shortDescription} ${project.categoryLabel} ${project.platformVerification.recommendedStack}`.toLowerCase();
@@ -175,15 +195,23 @@ export default function App() {
       map[project.category].push(project);
     }
     return map;
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, allProjects, searchQuery]);
 
   const totalMatching = Object.values(filteredByCategory).reduce(
     (sum, list) => sum + list.length,
     0
   );
 
+  if (route.kind === 'admin') {
+    return (
+      <CmsErrorBoundary>
+        <AdminPortal onExitToSite={exitAdminToSite} />
+      </CmsErrorBoundary>
+    );
+  }
+
   if (route.kind === 'project') {
-    const idx = ALL_PROJECTS.findIndex((p) => p.slug === route.slug);
+    const idx = allProjects.findIndex((p) => p.slug === route.slug);
     if (idx === -1) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-[#060A18] px-6 text-center text-white">
@@ -201,15 +229,16 @@ export default function App() {
         </div>
       );
     }
-    const project = ALL_PROJECTS[idx];
-    const prevProject = ALL_PROJECTS[(idx - 1 + ALL_PROJECTS.length) % ALL_PROJECTS.length];
-    const nextProject = ALL_PROJECTS[(idx + 1) % ALL_PROJECTS.length];
+    const project = allProjects[idx];
+    const prevProject = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
+    const nextProject = allProjects[(idx + 1) % allProjects.length];
 
     return (
       <ProjectImageViewer
         project={project}
         prevProject={prevProject}
         nextProject={nextProject}
+        totalCount={allProjects.length}
         onBack={() => returnHome()}
         onOpenProject={openProject}
         onOpenCaseStudy={openCaseStudy}
@@ -219,7 +248,7 @@ export default function App() {
   }
 
   if (route.kind === 'case-study') {
-    const project = getProjectBySlug(route.slug);
+    const project = allProjects.find((p) => p.slug === route.slug);
     const study = CASE_STUDIES.find((c) => c.slug === route.slug);
     if (!project || !study) {
       return (
@@ -249,6 +278,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#060A18] text-[#EEF2FF]">
       <StudioSectionsTop
+        projects={allProjects}
+        siteSettings={siteSettings}
         activeCategory={activeCategory}
         searchQuery={searchQuery}
         totalMatching={totalMatching}
@@ -273,7 +304,7 @@ export default function App() {
             }}
             className="mt-4 cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white hover:border-[#38BDF8]/50"
           >
-            Show all {ALL_PROJECTS.length} projects
+            Show all {allProjects.length} projects
           </button>
         </div>
       )}
@@ -354,6 +385,9 @@ export default function App() {
         })}
 
         <StudioSectionsBottom
+          projects={allProjects}
+          cmsTestimonials={publishedCmsTestimonials}
+          siteSettings={siteSettings}
           onOpenProject={openProject}
           onOpenCaseStudy={openCaseStudy}
           prefill={prefill}

@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "CmsProject": {
+      "title": "CMS Portfolio Project",
+      "description": "A portfolio project created or customized through the Danova private admin portal.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["saas", "landing-pages", "wordpress", "wix", "shopify"] },
+        "categoryLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "industry": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "designDirection": { "type": "string", "maxLength": 160 },
+        "typographyStyle": { "type": "string", "maxLength": 160 },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "image": { "type": "string", "maxLength": 2000 },
+        "screenshots": { "type": "array", "description": "Up to 12 additional project screenshot URLs." },
+        "liveUrl": { "type": "string", "maxLength": 1000 },
+        "platformUsed": { "type": "string", "maxLength": 160 },
+        "projectType": { "type": "string", "maxLength": 100 },
+        "completionDate": { "type": "string", "maxLength": 40 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "isBuiltInOverride": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "name",
+        "category",
+        "categoryLabel",
+        "industry",
+        "shortDescription",
+        "image",
+        "screenshots",
+        "featured",
+        "status",
+        "isBuiltInOverride",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsTestimonial": {
+      "title": "CMS Client Testimonial",
+      "description": "A genuine client testimonial managed in the Danova admin portal.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "company": { "type": "string", "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "highlightPhrase": { "type": "string", "maxLength": 260 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "associatedProject": { "type": "string", "maxLength": 140 },
+        "platformOrDeliverable": { "type": "string", "maxLength": 140 },
+        "dateReceived": { "type": "string", "maxLength": 40 },
+        "layoutVariant": { "type": "string", "enum": ["featured", "standard"] },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientName",
+        "message",
+        "layoutVariant",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactEnquiry": {
+      "title": "Contact Enquiry",
+      "description": "Private enquiry submitted by a visitor through the Danova contact form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "company": { "type": "string", "maxLength": 140 },
+        "serviceRequested": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "timeline": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["new", "read", "contacted", "completed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "serviceRequested",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "Media Library Asset",
+      "description": "Uploaded image metadata stored in Firebase Storage for reuse across portfolio projects and testimonials.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "url": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/gif", "external"] },
+        "fileSize": { "type": "number" },
+        "category": { "type": "string", "enum": ["project", "screenshot", "testimonial", "general"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "url",
+        "mimeType",
+        "fileSize",
+        "category",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContentSettings": {
+      "title": "Site Content Settings",
+      "description": "Publicly readable editable copy and featured project IDs controlled from the private admin portal.",
+      "type": "object",
+      "properties": {
+        "heroSubtitle": { "type": "string", "maxLength": 600 },
+        "brandIntroHeading": { "type": "string", "maxLength": 240 },
+        "brandIntroBody": { "type": "string", "maxLength": 800 },
+        "aboutHeading": { "type": "string", "maxLength": 200 },
+        "aboutBody1": { "type": "string", "maxLength": 1200 },
+        "aboutBody2": { "type": "string", "maxLength": 1200 },
+        "servicesIntro": { "type": "string", "maxLength": 600 },
+        "portfolioIntro": { "type": "string", "maxLength": 800 },
+        "testimonialsHeading": { "type": "string", "maxLength": 200 },
+        "testimonialsSubheading": { "type": "string", "maxLength": 600 },
+        "contactPrimaryEmail": { "type": "string", "maxLength": 180 },
+        "contactSecondaryEmail": { "type": "string", "maxLength": 180 },
+        "contactWhatsappUrl": { "type": "string", "maxLength": 400 },
+        "featuredProjectSlugs": { "type": "array", "description": "Up to 8 featured project slugs." },
+        "serviceDescriptions": { "type": "object", "description": "Optional overrides for service summaries keyed by service index." },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/cms_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CmsProject" },
+      "description": "Portfolio projects managed via CMS. Public can only read published documents; admin has full CRUD."
+    },
+    "/cms_testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/CmsTestimonial" },
+      "description": "Client testimonials managed via CMS. Public can only read published documents; admin has full CRUD."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Private contact enquiries submitted from the public contact form. Public can only create validated new enquiries; only admin can read, update, or delete."
+    },
+    "/media_assets/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Private central media library records. Only admin can read or mutate."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContentSettings" },
+      "description": "Editable website content settings. Public can read the 'settings' document; only admin can mutate."
+    }
+  }
+}

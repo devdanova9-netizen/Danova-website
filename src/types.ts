@@ -94,6 +94,13 @@ export interface PortfolioProject {
   platformVerification: PlatformVerification;
   fileNote?: string;
   featuredCaseStudy?: boolean;
+  screenshots?: string[];
+  liveUrl?: string;
+  platformUsed?: string;
+  projectType?: string;
+  completionDate?: string;
+  featured?: boolean;
+  isCmsProject?: boolean;
 }
 
 export interface CaseStudyDetail {

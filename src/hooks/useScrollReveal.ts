@@ -8,17 +8,17 @@ export function useGlobalScrollReveal() {
     if (typeof window === 'undefined') return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealAll = (root: ParentNode = document) => {
+      root.querySelectorAll('.danova-reveal:not(.is-revealed)').forEach((el) => {
+        el.classList.add('is-revealed');
+      });
+    };
 
-    const elements = document.querySelectorAll('.danova-reveal:not(.is-revealed)');
-
-    if (prefersReducedMotion) {
-      elements.forEach((el) => el.classList.add('is-revealed'));
-      return;
-    }
-
-    if (!('IntersectionObserver' in window)) {
-      elements.forEach((el) => el.classList.add('is-revealed'));
-      return;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealAll();
+      const mo = new MutationObserver(() => revealAll());
+      mo.observe(document.body, { childList: true, subtree: true });
+      return () => mo.disconnect();
     }
 
     const observer = new IntersectionObserver(
@@ -31,14 +31,38 @@ export function useGlobalScrollReveal() {
         });
       },
       {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.08,
+        rootMargin: '0px 0px -24px 0px',
       }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    const observeUnrevealed = (node: ParentNode | Element) => {
+      if (node instanceof Element && node.matches('.danova-reveal:not(.is-revealed)')) {
+        observer.observe(node);
+      }
+      if ('querySelectorAll' in node) {
+        node.querySelectorAll('.danova-reveal:not(.is-revealed)').forEach((el) => {
+          observer.observe(el);
+        });
+      }
+    };
+
+    observeUnrevealed(document);
+
+    const mutationObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((node) => {
+          if (node instanceof Element) {
+            observeUnrevealed(node);
+          }
+        });
+      }
+    });
+
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
+      mutationObserver.disconnect();
       observer.disconnect();
     };
   }, []);

@@ -34,12 +34,15 @@ import {
   STUDIO_SERVICES,
   STUDIO_VALUES,
 } from '../../data/studioContent';
-import type { ProjectCategory } from '../../types';
+import type { PortfolioProject, ProjectCategory } from '../../types';
+import type { SiteContentSettings } from '../../types/cms';
 import { AnimatedCounter } from '../AnimatedCounter';
 import { CvPreviewCard } from '../CvPreviewCard';
 import { DanovaLogo } from '../DanovaLogo';
 
 interface StudioSectionsTopProps {
+  projects?: PortfolioProject[];
+  siteSettings?: SiteContentSettings | null;
   activeCategory: ProjectCategory | 'all';
   searchQuery: string;
   totalMatching: number;
@@ -54,6 +57,8 @@ interface StudioSectionsTopProps {
 const SERVICE_ICONS = [Globe, Layout, Layers, RefreshCw, Smartphone, SearchCheck, Palette];
 
 export function StudioSectionsTop({
+  projects = ALL_PROJECTS,
+  siteSettings,
   activeCategory,
   searchQuery,
   totalMatching,
@@ -199,9 +204,8 @@ export function StudioSectionsTop({
             </p>
 
             <p className="hero-animate-2 mt-4 max-w-xl text-base leading-relaxed text-slate-300">
-              Website Designer specializing in SaaS websites, real estate websites, restaurant
-              websites, and other business websites. Designing high-converting, brand-tailored
-              websites on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI.
+              {siteSettings?.heroSubtitle ||
+                'Website Designer specializing in SaaS websites, real estate websites, restaurant websites, and other business websites. Designing high-converting, brand-tailored websites on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI.'}
             </p>
 
             <div className="hero-animate-4 mt-8 flex flex-wrap items-center gap-5">
@@ -320,15 +324,20 @@ export function StudioSectionsTop({
             <div className="lg:col-span-8 danova-reveal">
               <p className="text-sm font-medium text-[#38BDF8]">Brand Introduction</p>
               <h2 className="font-display mt-3 text-3xl font-bold leading-snug tracking-tight text-white sm:text-4xl">
-                Websites built with{' '}
-                <span className="danova-gradient-text">intentional structure</span>, tailored visual
-                identity, and zero recycled template look.
+                {siteSettings?.brandIntroHeading ? (
+                  siteSettings.brandIntroHeading
+                ) : (
+                  <>
+                    Websites built with{' '}
+                    <span className="danova-gradient-text">intentional structure</span>, tailored
+                    visual identity, and zero recycled template look.
+                  </>
+                )}
               </h2>
             </div>
             <p className="text-sm leading-relaxed text-slate-300 lg:col-span-4 danova-reveal danova-delay-1">
-              A website is often the first place a prospective customer decides whether to trust
-              your business. Danova focuses on clear hierarchy, calm typography, and responsive
-              execution across every screen.
+              {siteSettings?.brandIntroBody ||
+                'A website is often the first place a prospective customer decides whether to trust your business. Danova focuses on clear hierarchy, calm typography, and responsive execution across every screen.'}
             </p>
           </div>
 
@@ -375,21 +384,18 @@ export function StudioSectionsTop({
           <div className="lg:col-span-5 danova-reveal">
             <p className="text-sm font-medium text-[#38BDF8]">About Danova</p>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              A focused website design studio built for growing brands.
+              {siteSettings?.aboutHeading ||
+                'A focused website design studio built for growing brands.'}
             </h2>
           </div>
           <div className="space-y-5 text-base leading-relaxed text-slate-300 lg:col-span-7 danova-reveal danova-delay-1">
             <p>
-              Danova exists to help independent businesses, technology startups, service practices,
-              and growing brands present their work online with clarity and polish. Backed by dedicated
-              website design experience, every project begins with the business itself:
-              who visits, what questions they ask, and what action matters most.
+              {siteSettings?.aboutBody1 ||
+                'Danova exists to help independent businesses, technology startups, service practices, and growing brands present their work online with clarity and polish. Backed by dedicated website design experience, every project begins with the business itself: who visits, what questions they ask, and what action matters most.'}
             </p>
             <p>
-              Whether designing SaaS websites, real estate websites, restaurant websites, or other
-              business websites — built on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI —
-              Danova brings consistent craft, readable typography, and honest communication from
-              first conversation to final handover.
+              {siteSettings?.aboutBody2 ||
+                'Whether designing SaaS websites, real estate websites, restaurant websites, or other business websites — built on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI — Danova brings consistent craft, readable typography, and honest communication from first conversation to final handover.'}
             </p>
             <div className="grid gap-4 border-t border-white/[0.08] pt-6 sm:grid-cols-2">
               {[
@@ -673,9 +679,8 @@ export function StudioSectionsTop({
               What Danova <span className="danova-gradient-text">Designs</span>
             </h2>
             <p className="mt-3 text-base text-slate-300">
-              Focused website design services built on Wix, WordPress, Shopify, Zoho, GoDaddy, and
-              Lovable AI — tailored for SaaS websites, real estate websites, restaurant websites,
-              and other business websites.
+              {siteSettings?.servicesIntro ||
+                'Focused website design services built on Wix, WordPress, Shopify, Zoho, GoDaddy, and Lovable AI — tailored for SaaS websites, real estate websites, restaurant websites, and other business websites.'}
             </p>
           </div>
 
@@ -683,6 +688,7 @@ export function StudioSectionsTop({
             {STUDIO_SERVICES.map((svc, idx) => {
               const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
               const targetMeta = CATEGORY_META.find((c) => c.id === svc.targetCategory);
+              const summaryText = siteSettings?.serviceDescriptions?.[svc.title] || svc.summary;
               return (
                 <div
                   key={svc.title}
@@ -701,7 +707,7 @@ export function StudioSectionsTop({
                     <h3 className="font-display mt-5 text-xl font-semibold text-white">
                       {svc.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{svc.summary}</p>
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{summaryText}</p>
                     <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
                       {svc.deliverables.map((d) => (
                         <li key={d}>· {d}</li>
@@ -859,11 +865,8 @@ export function StudioSectionsTop({
                 Website Design <span className="danova-gradient-text">Portfolio</span>
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-300">
-                Five categories organized across design niches (SaaS &amp; Technology and Landing
-                Pages) and website platforms (WordPress, Wix, and Shopify). Every card displays the
-                original design image unmodified. Select any project to view the full-resolution
-                image with width controls and platform notes, or use Open Image to inspect the file
-                directly.
+                {siteSettings?.portfolioIntro ||
+                  'Five categories organized across design niches (SaaS & Technology and Landing Pages) and website platforms (WordPress, Wix, and Shopify). Every card displays the original design image unmodified. Select any project to view the full-resolution image with width controls and platform notes, or use Open Image to inspect the file directly.'}
               </p>
             </div>
             <p className="font-mono text-xs tabular-nums text-slate-400">
@@ -881,8 +884,11 @@ export function StudioSectionsTop({
               <span className="text-xs text-slate-400">SaaS &amp; Landing Pages Priority</span>
             </div>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {['clenergia', 'apexsaas', 'landing-epargne', 'landing-viral'].map((slug) => {
-                const p = ALL_PROJECTS.find((item) => item.slug === slug);
+              {(siteSettings?.featuredProjectSlugs?.length
+                ? siteSettings.featuredProjectSlugs.slice(0, 4)
+                : ['clenergia', 'apexsaas', 'landing-epargne', 'landing-viral']
+              ).map((slug) => {
+                const p = projects.find((item) => item.slug === slug);
                 if (!p) return null;
                 return (
                   <div

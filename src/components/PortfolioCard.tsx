@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, ExternalLink, ImageOff } from 'lucide-react';
-import { ALL_PROJECTS } from '../data/projects';
+import { ArrowUpRight, ExternalLink, Globe, ImageOff } from 'lucide-react';
+import { isSafeUrl } from '../lib/cmsService';
 import type { PortfolioProject } from '../types';
 
 interface PortfolioCardProps {
@@ -10,7 +10,7 @@ interface PortfolioCardProps {
 
 export function PortfolioCard({ project, onOpenProject }: PortfolioCardProps) {
   const [imageError, setImageError] = useState(false);
-  const totalCount = ALL_PROJECTS.length;
+  const safeLiveUrl = project.liveUrl && isSafeUrl(project.liveUrl) ? project.liveUrl : '';
 
   return (
     <article className="danova-card group flex flex-col overflow-hidden rounded-2xl">
@@ -25,7 +25,7 @@ export function PortfolioCard({ project, onOpenProject }: PortfolioCardProps) {
       >
         <div className="mb-2 flex items-center justify-between gap-2 px-1 text-[10px]">
           <span className="font-mono text-slate-400">
-            Portfolio Concept
+            {project.isCmsProject ? project.projectType || 'Portfolio Project' : 'Portfolio Concept'}
           </span>
           <span className="truncate font-mono text-[#38BDF8]">{project.categoryLabel}</span>
         </div>
@@ -79,15 +79,28 @@ export function PortfolioCard({ project, onOpenProject }: PortfolioCardProps) {
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
 
-          <a
-            href={project.image}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 whitespace-nowrap transition-colors hover:text-white"
-          >
-            Open Image
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+          <div className="flex items-center gap-3">
+            {safeLiveUrl && (
+              <a
+                href={safeLiveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 whitespace-nowrap transition-colors hover:text-emerald-200"
+              >
+                Live Demo
+                <Globe className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <a
+              href={project.image}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 whitespace-nowrap transition-colors hover:text-white"
+            >
+              Open Image
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </article>

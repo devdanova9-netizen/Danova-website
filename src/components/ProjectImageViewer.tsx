@@ -8,11 +8,13 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  Globe,
   ImageOff,
   Info,
   X,
 } from 'lucide-react';
 import { ALL_PROJECTS } from '../data/projects';
+import { isSafeUrl } from '../lib/cmsService';
 import type { PortfolioProject } from '../types';
 
 type ViewMode = 'fit-width' | 'wide' | 'fit-screen' | 'actual';
@@ -21,6 +23,7 @@ interface ProjectImageViewerProps {
   project: PortfolioProject;
   prevProject: PortfolioProject;
   nextProject: PortfolioProject;
+  totalCount?: number;
   onBack: () => void;
   onOpenProject: (slug: string) => void;
   onOpenCaseStudy: (slug: string) => void;
@@ -38,6 +41,7 @@ export function ProjectImageViewer({
   project,
   prevProject,
   nextProject,
+  totalCount: totalCountProp,
   onBack,
   onOpenProject,
   onOpenCaseStudy,
@@ -49,7 +53,9 @@ export function ProjectImageViewer({
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   const [showTop, setShowTop] = useState(false);
 
-  const totalCount = ALL_PROJECTS.length;
+  const totalCount = totalCountProp ?? ALL_PROJECTS.length;
+  const safeLiveUrl = project.liveUrl && isSafeUrl(project.liveUrl) ? project.liveUrl : '';
+  const extraScreenshots = (project.screenshots || []).filter((u) => isSafeUrl(u));
   const hasPlatformNote = project.platformVerification.status === 'Verified with note';
   const indexLabel = String(project.index).padStart(2, '0');
 
@@ -343,6 +349,33 @@ export function ProjectImageViewer({
             </figcaption>
           </figure>
         )}
+
+        {extraScreenshots.length > 0 && (
+          <section className="mx-auto mt-10 max-w-5xl border-t border-white/10 pt-8">
+            <h2 className="font-display text-lg font-semibold text-white">
+              Additional Project Screenshots
+            </h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {extraScreenshots.map((shotUrl, i) => (
+                <a
+                  key={`${shotUrl}-${i}`}
+                  href={shotUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="overflow-hidden rounded-xl border border-white/10 bg-[#0B132B] transition-colors hover:border-[#38BDF8]/50"
+                >
+                  <img
+                    src={shotUrl}
+                    alt={`${project.name} screenshot ${i + 1}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-auto w-full object-cover"
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="border-t border-white/10 bg-[#080D20]">
@@ -542,6 +575,17 @@ export function ProjectImageViewer({
               </div>
 
               <div className="space-y-2.5 border-t border-white/[0.08] pt-5">
+                {safeLiveUrl && (
+                  <a
+                    href={safeLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    Visit Live Demo
+                  </a>
+                )}
                 <div className="grid grid-cols-2 gap-2.5">
                   <a
                     href={project.image}

@@ -1,10 +1,21 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Globe, MessageSquareQuote, Sparkles, Star } from 'lucide-react';
 import { TESTIMONIAL_ITEMS, type TestimonialItem } from '../data/testimonials';
+import type { CmsTestimonialRecord } from '../types/cms';
 
 type CountryFilter = 'All' | 'United States' | 'United Kingdom' | 'Canada' | 'Nigeria';
 
-export function TestimonialsSection() {
+interface TestimonialsSectionProps {
+  cmsTestimonials?: CmsTestimonialRecord[];
+  headingOverride?: string;
+  subheadingOverride?: string;
+}
+
+export function TestimonialsSection({
+  cmsTestimonials = [],
+  headingOverride,
+  subheadingOverride,
+}: TestimonialsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<CountryFilter>('All');
 
   const filteredTestimonials = useMemo(() => {
@@ -12,12 +23,33 @@ export function TestimonialsSection() {
     return TESTIMONIAL_ITEMS.filter((t) => t.country === activeFilter);
   }, [activeFilter]);
 
+  const filteredCmsTestimonials = useMemo(() => {
+    if (activeFilter === 'All') return cmsTestimonials;
+    return cmsTestimonials.filter((t) => (t.country || '').trim() === activeFilter);
+  }, [activeFilter, cmsTestimonials]);
+
   const filterOptions: { label: string; value: CountryFilter; count: number }[] = [
-    { label: 'All Regions', value: 'All', count: 8 },
-    { label: 'United States', value: 'United States', count: 2 },
-    { label: 'United Kingdom', value: 'United Kingdom', count: 2 },
-    { label: 'Canada', value: 'Canada', count: 2 },
-    { label: 'Nigeria', value: 'Nigeria', count: 2 },
+    { label: 'All Regions', value: 'All', count: 8 + cmsTestimonials.length },
+    {
+      label: 'United States',
+      value: 'United States',
+      count: 2 + cmsTestimonials.filter((t) => t.country === 'United States').length,
+    },
+    {
+      label: 'United Kingdom',
+      value: 'United Kingdom',
+      count: 2 + cmsTestimonials.filter((t) => t.country === 'United Kingdom').length,
+    },
+    {
+      label: 'Canada',
+      value: 'Canada',
+      count: 2 + cmsTestimonials.filter((t) => t.country === 'Canada').length,
+    },
+    {
+      label: 'Nigeria',
+      value: 'Nigeria',
+      count: 2 + cmsTestimonials.filter((t) => t.country === 'Nigeria').length,
+    },
   ];
 
   return (
@@ -35,10 +67,18 @@ export function TestimonialsSection() {
               <span>Verified Client Reviews · Global Reach</span>
             </div>
             <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Trusted by Founders &amp; <span className="danova-gradient-text">Businesses Worldwide</span>
+              {headingOverride ? (
+                headingOverride
+              ) : (
+                <>
+                  Trusted by Founders &amp;{' '}
+                  <span className="danova-gradient-text">Businesses Worldwide</span>
+                </>
+              )}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-300">
-              What founders, operators, and creative directors say about partnering with Danova across the United States, United Kingdom, Canada, and Nigeria.
+              {subheadingOverride ||
+                'What founders, operators, and creative directors say about partnering with Danova across the United States, United Kingdom, Canada, and Nigeria.'}
             </p>
           </div>
 
@@ -85,8 +125,11 @@ export function TestimonialsSection() {
 
         {/* Testimonials Grid */}
         <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {filteredCmsTestimonials.map((t, idx) => (
+            <CmsTestimonialCard key={t.id} item={t} index={idx} />
+          ))}
           {filteredTestimonials.map((t, idx) => (
-            <TestimonialCard key={t.id} item={t} index={idx} />
+            <TestimonialCard key={t.id} item={t} index={idx + filteredCmsTestimonials.length} />
           ))}
         </div>
 
@@ -107,6 +150,88 @@ export function TestimonialsSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+function CmsTestimonialCard({ item, index }: { item: CmsTestimonialRecord; index: number }) {
+  const isFeatured = item.layoutVariant === 'featured';
+  const initials = item.clientName
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <article
+      className={`danova-card danova-reveal flex flex-col justify-between rounded-2xl p-6 transition-all relative overflow-hidden ${
+        index % 2 === 1 ? 'danova-delay-1' : ''
+      } ${
+        isFeatured
+          ? 'border-sky-500/35 bg-gradient-to-br from-[#0B132B] to-[#0A1633] shadow-lg shadow-sky-950/20'
+          : 'border-white/10 bg-[#0B132B]'
+      }`}
+    >
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+          <span className="text-[11px] font-medium text-[#38BDF8]">
+            {item.associatedProject ? `Project: ${item.associatedProject}` : 'Client Feedback'}
+          </span>
+          {(item.country || item.dateReceived) && (
+            <span className="font-mono text-[11px] text-slate-400">
+              {[item.country, item.dateReceived].filter(Boolean).join(' · ')}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-4 relative">
+          <MessageSquareQuote className="h-6 w-6 text-sky-400/25 mb-2" />
+          <p className="text-sm leading-relaxed text-slate-200 italic">"{item.message}"</p>
+          {item.highlightPhrase && (
+            <div className="mt-3.5 rounded-lg border border-sky-400/15 bg-sky-500/[0.04] p-2.5 text-xs text-slate-300">
+              <span className="font-semibold text-[#38BDF8]">Key Highlight: </span>
+              <span>"{item.highlightPhrase}"</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/[0.08] pt-4">
+        <div className="flex items-center gap-3 min-w-0">
+          {item.photoUrl ? (
+            <img
+              src={item.photoUrl}
+              alt={item.clientName}
+              referrerPolicy="no-referrer"
+              className="h-10 w-10 shrink-0 rounded-full object-cover border border-[#38BDF8]/40"
+            />
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#38BDF8]/20 to-[#818CF8]/30 border border-[#38BDF8]/40 font-display text-xs font-bold text-white shadow-sm">
+              {initials}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h4 className="font-display text-sm font-semibold text-white truncate">
+              {item.clientName}
+            </h4>
+            {(item.role || item.company) && (
+              <p className="text-xs text-slate-400 truncate">
+                {[item.role, item.company].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {(item.city || item.platformOrDeliverable) && (
+          <div className="text-right shrink-0">
+            {item.city && <p className="text-[11px] font-mono text-slate-400">{item.city}</p>}
+            {item.platformOrDeliverable && (
+              <p className="text-[10px] text-[#38BDF8] font-medium">{item.platformOrDeliverable}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
