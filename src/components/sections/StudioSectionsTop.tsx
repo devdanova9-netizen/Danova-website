@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Search,
   SearchCheck,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Star,
@@ -46,6 +47,8 @@ interface StudioSectionsTopProps {
   activeCategory: ProjectCategory | 'all';
   searchQuery: string;
   totalMatching: number;
+  showAdminShortcut?: boolean;
+  onOpenAdmin?: () => void;
   onSelectCategory: (cat: ProjectCategory | 'all') => void;
   onSearchChange: (q: string) => void;
   onJumpToCategory: (cat: ProjectCategory) => void;
@@ -62,6 +65,8 @@ export function StudioSectionsTop({
   activeCategory,
   searchQuery,
   totalMatching,
+  showAdminShortcut = false,
+  onOpenAdmin,
   onSelectCategory,
   onSearchChange,
   onJumpToCategory,
@@ -134,7 +139,19 @@ export function StudioSectionsTop({
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {showAdminShortcut && onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                title="Open Danova Admin Dashboard"
+                aria-label="Open Admin Dashboard"
+                className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-[#7DD3FC] whitespace-nowrap transition-colors hover:border-[#38BDF8]/60 hover:bg-sky-500/20 hover:text-white sm:inline-flex"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Admin
+              </button>
+            )}
             <a
               href="#contact"
               className="danova-gradient-btn hidden rounded-full px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 sm:inline-flex"
@@ -166,6 +183,19 @@ export function StudioSectionsTop({
                   {item.label}
                 </a>
               ))}
+              {showAdminShortcut && onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAdmin();
+                  }}
+                  className="mt-1 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-5 py-2.5 text-sm font-medium text-[#7DD3FC] transition-colors hover:border-[#38BDF8]/60 hover:text-white"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Admin Dashboard
+                </button>
+              )}
               <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}

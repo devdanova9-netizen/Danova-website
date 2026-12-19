@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { AdminPortal } from './components/admin/AdminPortal';
 import { CaseStudyView } from './components/CaseStudyView';
 import { CmsErrorBoundary } from './components/CmsErrorBoundary';
@@ -17,6 +18,7 @@ import { StudioSectionsTop } from './components/sections/StudioSectionsTop';
 import { CASE_STUDIES, CATEGORY_META } from './data/projects';
 import { usePublicCmsData } from './hooks/usePublicCmsData';
 import { useGlobalScrollReveal } from './hooks/useScrollReveal';
+import { auth, isAuthorizedAdmin } from './lib/firebase';
 import type { PortfolioProject, ProjectCategory } from './types';
 
 type ActiveRoute =
@@ -64,10 +66,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [prefill, setPrefill] = useState<ContactPrefill | null>(null);
   const [savedScrollY, setSavedScrollY] = useState(0);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const { projects: allProjects, publishedCmsTestimonials, siteSettings } = usePublicCmsData();
 
   useGlobalScrollReveal();
+
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      setIsAdminUser(isAuthorizedAdmin(currentUser));
+    });
+    return () => unsubAuth();
+  }, []);
 
   useEffect(() => {
     const onRouteChange = () => setRoute(parseRoute());
@@ -110,6 +120,13 @@ export default function App() {
     },
     [route.kind]
   );
+
+  const openAdmin = useCallback(() => {
+    if (!isAuthorizedAdmin(auth.currentUser)) return;
+    window.history.pushState(null, '', '/danova-control-panel');
+    setRoute({ kind: 'admin' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const exitAdminToSite = useCallback(() => {
     window.history.replaceState(null, '', '/');
@@ -283,6 +300,8 @@ export default function App() {
         activeCategory={activeCategory}
         searchQuery={searchQuery}
         totalMatching={totalMatching}
+        showAdminShortcut={isAdminUser}
+        onOpenAdmin={isAdminUser ? openAdmin : undefined}
         onSelectCategory={setActiveCategory}
         onSearchChange={setSearchQuery}
         onJumpToCategory={jumpToCategory}
